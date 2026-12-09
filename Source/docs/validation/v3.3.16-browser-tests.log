@@ -1,0 +1,2 @@
+PASS: generated runtime distinguishes 404, blocked, 503 and pristine hydrated form; listing title is not treated as a page error
+PASS: real generated content runtime + async message router; delayed replacement, draft/list separation, aria-disabled, hidden, missing, no clicks

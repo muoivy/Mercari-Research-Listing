@@ -1,0 +1,95 @@
+=== amazon-base-gallery-browser.log ===
+PASS frame: original, missing desktop-media-mainView, reordered classes + extra class: 5 exact URLs
+PASS beans: original, missing desktop-media-mainView, reordered classes + extra class: 7 exact URLs
+PASS wallet: original, missing desktop-media-mainView, reordered classes + extra class: 6 exact URLs
+PASS unrelated matching-class list and thumbnail rail excluded by actual cover and thumbnail scope
+PASS scoped product gallery without landingImage; ambiguous unscoped galleries rejected
+PASS explicit original and compatible unmarked clone; select a single full gallery
+PASS strict data-old-hires and full class set, no thumbnails, video, duplicate or src fallback
+=== amazon-gallery-browser.log ===
+PASS strict data-old-hires: IMG and DIV, ignore altImages, embedded data, related images
+PASS exactly one actual main-view slot, no thumbnail fallback
+PASS no main view or no data-old-hires: reject instead of silently falling back
+PASS hidden lazy DIV, attribute on LI, video exclusions and missing slots
+PASS exact URLs, ID deduplication, reject invalid domain
+PASS select complete compatible root, ignore hidden/different cover, reject genuinely ambiguous roots
+PASS existing 40-photo limit preserved
+=== amazon-lazy-slots-browser.log ===
+PASS actual frame: 5 exact ordered hi-res URLs; wrapped gallery
+PASS actual frame: 5 exact ordered hi-res URLs; standalone gallery
+PASS frame: only cover is img; all other lazy div slots still captured
+PASS actual beans: 7 exact ordered hi-res URLs; wrapped gallery
+PASS actual beans: 7 exact ordered hi-res URLs; standalone gallery
+PASS beans: only cover is img; all other lazy div slots still captured
+PASS ignore dynamic-image and data-a-image-source; exclude video and unrelated images
+PASS correct gallery selected by landingImage; exclude secondary gallery
+PASS frame: ancestor video class, 5 exact URLs, diagnostics
+PASS frame: ancestor spinner class, 5 exact URLs, diagnostics
+PASS frame: hidden duplicate cover, 5 exact URLs, diagnostics
+PASS frame: empty scoped root, 5 exact URLs, diagnostics
+PASS beans: ancestor video class, 7 exact URLs, diagnostics
+PASS beans: ancestor spinner class, 7 exact URLs, diagnostics
+PASS beans: hidden duplicate cover, 7 exact URLs, diagnostics
+PASS beans: empty scoped root, 7 exact URLs, diagnostics
+=== amazon-price-browser.log ===
+PASS B079LMX8SR screenshot regression (synthetic): 11.88, no conflict from 5.94/unit, 13.98, 14.86 or promotion
+PASS visible primary digits take precedence over stale label and metadata
+PASS blank offscreen and hidden old price
+PASS explicit offscreen, accessibility label and metadata fallback
+PASS scoped generic price and legacy deal priority
+PASS genuine ambiguity, price range, missing price and mismatched variant are not guessed
+=== amazon-script-gallery-browser.log ===
+PASS exact supplied B071W27L6J: 7 hiRes; separate videos ignored; no hover/script execution
+PASS Kindle without explicit ASIN: live thumb + cover corroboration; LEFT remains first
+PASS B0FD3F7CCM: all 7 in array order, SL1169 preserved; single/double/array JSON
+PASS hiRes:null: retain known 220x220 pack-overlay URL, warn not SL1500
+PASS missing hiRes: prefer matching DOM hi-res; declared large only when main absent
+PASS stale ASIN, unbound stale script, explicit ASIN with incompatible live gallery: fall back to DOM
+PASS script-only with matching ASIN; reject unbound or ambiguous script-only
+PASS escaped JSON, unsafe host, thumbnail-only entries, non-JSON call not executed
+PASS incomplete script rejected; duplicate image and explicit video excluded
+PASS supplied script -> Popup -> existing stored product updated from 1 to 7 -> JSON, no diagnostic fields or hover
+=== amazon-thumbnail-hydration-browser.log ===
+PASS complete Kindle layout in supplied DOM order: 7 exact hi-res URLs, sorted 1-7, no hover; swatch and video excluded
+PASS initial cover only: hydrate 6 missing slots by hover, wait for delayed HTML, restore original thumbnail; exact 7 URLs
+PASS partial gallery: only hover missing slots
+PASS failed synthetic hover: reject incomplete gallery, no thumbnail fallback
+PASS unpositioned thumbnail rail: hydrate real photo items, count-check and read main slots
+PASS ASIN changes during hover: fail closed
+PASS real async callback -> service -> popup -> JSON with 7 exact URLs, failed recapture preserves existing record
+=== bulk-title-browser.log ===
+PASS selected scope, removal, persisted title and unchanged source/state
+PASS whole Queue scope with paired rules, prefix and fixed price
+PASS invalid pair counts, overlength and empty title reject the whole edit
+PASS empty edit and other validation errors are visible and logged as warnings, not runtime errors
+PASS persisted titles restored on dashboard reinitialization
+=== inert-html-browser.log ===
+PASS inert extraction: gallery, metrics, search, relative links, recommendation exclusion
+PASS JSON-LD/OG fallbacks, wrong identity and challenge rejection
+PASS strict CSP: no inline execution, resource requests or console errors
+=== manual-capture-browser.log ===
+PASS Amazon discount fixture: $8.49, exact title, 6 ordered high-res URLs, video excluded
+PASS regular price fixture: $49.00 despite blank .a-offscreen
+PASS hidden/struck/history prices excluded, stale metadata ignored, absent/range price and variant mismatch rejected
+PASS legacy price, product-only URLs, hostile origin and CAPTCHA rejection
+PASS legacy gallery without main-view rejected (intentional strict policy)
+PASS srcset and invalid hosts excluded
+PASS eBay variant price $17.55/ea, whole container, bulk discounts excluded, ambiguous range rejected, variant URL retained
+=== manual-dashboard-browser.log ===
+PASS Manual Dashboard: live JSON, two sources, filters, gallery, export, selection, pagination, navigation, invalid/empty states; no storage writes
+=== manual-gallery-flow-browser.log ===
+PASS full simulated API flow: DOM -> reader -> service -> storage -> Popup -> JSON, existing 1-photo ASIN becomes 5 exact URLs
+PASS second capture: 7 exact URLs, first 5 remain, shared JSON contains both
+=== manual-popup-browser.log ===
+PASS popup GET PRODUCT, count, dedup update, and actual serialized JSON blob
+PASS popup error visible, old dashboard button still invokes legacy message
+=== manual-queue-browser.log ===
+PASS Start preflight rejects a missing Bulk Gallery even if cached galleryCount is nonzero
+PASS Queue adds without confirm, no implicit listing, explicit Save Draft starts with correct manual gallery
+PASS Manual Library -> existing Listing Queue for Amazon/eBay; duplicate/registry guard; delete cancel, row & bulk deletion, independent snapshots, edits, source links, legacy storage preserved
+=== photo-fit-browser.log ===
+=== photo-fit-browser isolated retry, exit 0 ===
+PASS: portrait / landscape / original square / alpha / EXIF / panorama (pixel checks)
+PASS: remote All Images, local Cover Only, cover-first order, DataTransfer and preview guard
+PASS: corrupted image fail-closed, existing gallery guard, 12-image batch
+PASS: real error console message is readable and structured error remains in diagnostic log

@@ -1,0 +1,37 @@
+'use strict';
+const test=require('node:test');const assert=require('node:assert/strict');const vm=require('node:vm');const fs=require('node:fs');const path=require('node:path');
+const manifestVersion=JSON.parse(fs.readFileSync(path.join(__dirname,'../manifest.json'),'utf8')).version;
+const code=['product-source.js','manual-research/manual-repository.js','manual-research/capture-service.js'].map(file=>fs.readFileSync(path.join(__dirname,'..',file),'utf8')).join('\n');
+const KEY='manual_research_products',sender={id:'test',url:'chrome-extension://test/popup.html'};
+const amazon=(id='B07359W3PC',price=8.49)=>({source:'amazon',id,url:`https://www.amazon.com/dp/${id}`,title:'Amazon Product',price,currency:'USD',images:['https://m.media-amazon.com/images/I/91atZnCH1nL._AC_SL1500_.jpg']});
+const ebay=()=>({source:'ebay',id:'307305462513',url:'https://www.ebay.com/itm/307305462513',title:'eBay Product',price:12.99,currency:'USD',images:['https://i.ebayimg.com/images/g/abc/s-l1600.jpg']});
+const delay=()=>new Promise(r=>setTimeout(r,2));
+function harness(initial={}){let listener;const store=structuredClone(initial),tabs=new Map(),results=new Map(),injections=[];const chrome={runtime:{id:'test',getManifest:()=>({version:manifestVersion}),getURL:p=>'chrome-extension://test/'+p,onMessage:{addListener:fn=>listener=fn}},tabs:{get:async id=>({...tabs.get(id)})},scripting:{executeScript:async spec=>{injections.push(spec);await delay();return spec.files?[{}]:[{result:{readerVersion:manifestVersion,...structuredClone(results.get(spec.target.tabId))}}];}},storage:{local:{get:async key=>{await delay();return {[key]:structuredClone(store[key])};},set:async data=>{await delay();Object.assign(store,structuredClone(data));},remove:async key=>{delete store[key];}}}};
+ vm.runInNewContext(code,{chrome,URL,Set,Map,Date,Promise,Error,Object,Number,String,Array,Math,RegExp});
+ const send=(message,from=sender)=>new Promise(resolve=>listener(message,from,resolve));const add=(n,p)=>{tabs.set(n,{id:n,active:true,url:p.url});results.set(n,{data:p});return {type:'ERFB_MANUAL_CAPTURE',tabId:n,url:p.url};};return {store,tabs,results,injections,send,add};}
+test('shared JSON appends two sources concurrently; no write to legacy keys',async()=>{const h=harness({erfb_mercari_queue_v1:[{id:'existing'}]});const a=h.add(1,amazon()),b=h.add(2,ebay());const r=await Promise.all([h.send(a),h.send(b)]);assert.ok(r.every(x=>x.ok));const x=await h.send({type:'ERFB_MANUAL_EXPORT'});assert.equal(x.db.products.length,2);assert.deepEqual({...x.counts},{total:2,amazon:1,ebay:1});assert.deepEqual(h.store.erfb_mercari_queue_v1,[{id:'existing'}]);assert.ok(h.injections.some(x=>x.files?.includes('gallery.js')));});
+test('repeat same source/id updates rather than appends; full title preserved',async()=>{const h=harness();let a=h.add(1,amazon());await h.send(a);const p=amazon(undefined,11.99);p.title='Title '.repeat(25).trim();a=h.add(1,p);const r=await h.send(a);assert.ok(r.ok&&r.updated);assert.equal(r.product.title,p.title);assert.equal(h.store[KEY].products.length,1);assert.equal(h.store[KEY].products[0].price,11.99);});
+test('failed capture, unsafe URL, wrong ID and non-popup sender do not mutate data',async()=>{const h=harness();const a=h.add(1,amazon());await h.send(a);const before=structuredClone(h.store);h.results.set(1,{error:'Price missing'});assert.equal((await h.send(a)).ok,false);h.results.set(1,{data:{...amazon(),images:['https://evil.test/images/I/example.jpg']}});assert.equal((await h.send(a)).ok,false);h.results.set(1,{data:amazon('B08P3T85C7')});assert.equal((await h.send(a)).ok,false);assert.equal((await h.send(a,{id:'test',url:'https://www.amazon.com/dp/B07359W3PC'})).ok,false);assert.deepEqual(h.store,before);});
+test('partial recapture cannot discard previously saved full gallery',async()=>{const h=harness();const p=amazon();p.images.push('https://m.media-amazon.com/images/I/SecondImage.jpg');const a=h.add(1,p);await h.send(a);h.results.set(1,{data:{...amazon(),warning:'Partial gallery'}});const r=await h.send(a);assert.equal(r.ok,false);assert.equal(h.store[KEY].products[0].images.length,2);});
+test('wrong tab and corrupted store rejected without replacing data',async()=>{const h=harness({[KEY]:{schemaVersion:99,products:[]}});const a=h.add(1,amazon());assert.equal((await h.send(a)).ok,false);assert.equal(h.store[KEY].schemaVersion,99);h.tabs.get(1).active=false;assert.equal((await h.send(a)).ok,false);});
+
+test('Amazon recapture expands a one-image record in place; protects full gallery even without warning',async()=>{const h=harness();const a=h.add(1,amazon());assert.ok((await h.send(a)).ok);const p=amazon();p.images.push('https://m.media-amazon.com/images/I/SecondImage.jpg','https://m.media-amazon.com/images/I/ThirdImage.jpg');h.results.set(1,{data:p});const expanded=await h.send(a);assert.ok(expanded.ok&&expanded.updated);assert.equal(h.store[KEY].products.length,1);assert.equal(h.store[KEY].products[0].images.length,3);h.results.set(1,{data:amazon()});assert.equal((await h.send(a)).ok,false);assert.equal(h.store[KEY].products[0].images.length,3);});
+test('eBay recapture retains the existing behavior when smaller gallery has no warning',async()=>{const h=harness();const p=ebay();p.images.push('https://i.ebayimg.com/images/g/def/s-l1600.jpg');const a=h.add(1,p);assert.ok((await h.send(a)).ok);h.results.set(1,{data:ebay()});assert.ok((await h.send(a)).ok);assert.equal(h.store[KEY].products[0].images.length,1);});
+
+test('no stored diagnostic; remove legacy key; verify exact gallery and reject stale reader',async()=>{
+ const h=harness({manual_research_last_diagnostic:{old:true}});const p=amazon();p.images.push('https://m.media-amazon.com/images/I/SecondImage.jpg');p.galleryDiagnostics={readerVersion:manifestVersion,readerImages:2,imageSlots:2,slotsRead:2};
+ const a=h.add(1,p);const stats=await h.send({type:'ERFB_MANUAL_STATS'});assert.ok(stats.ok);assert.equal(stats.diagnostic,undefined);assert.equal(Object.hasOwn(h.store,'manual_research_last_diagnostic'),false);
+ const r=await h.send(a);assert.ok(r.ok);assert.equal(r.diagnostic,undefined);assert.equal(Object.hasOwn(h.store,'manual_research_last_diagnostic'),false);
+ const exp=await h.send({type:'ERFB_MANUAL_EXPORT'});assert.equal(exp.db.products[0].images.length,2);assert.equal(exp.db.products[0].galleryDiagnostics,undefined);
+ h.results.set(1,{readerVersion:'3.2.3',data:p});assert.equal((await h.send(a)).ok,false);assert.equal(h.store[KEY].products[0].images.length,2);
+});
+
+test('Manual Library delete is dashboard-only, serialized, and leaves Queue and Registry unchanged',async()=>{
+ const h=harness({erfb_mercari_queue_v1:[{id:'amazon:B07359W3PC'}],erfb_mercari_publish_registry_v1:{entries:{old:{status:'confirmed'}}}});
+ const a=h.add(1,amazon()),b=h.add(2,ebay());await Promise.all([h.send(a),h.send(b)]);
+ const dashboard={id:'test',url:'chrome-extension://test/dashboard.html'};const del={type:'ERFB_MANUAL_DELETE',keys:['amazon:B07359W3PC']};
+ assert.equal((await h.send(del)).ok,false);assert.equal((await h.send({...del,keys:['invalid']},dashboard)).ok,false);
+ const r=await h.send(del,dashboard);assert.ok(r.ok);assert.equal(r.removed,1);assert.equal(h.store[KEY].products[0].source,'ebay');
+ assert.equal(h.store.erfb_mercari_queue_v1[0].id,'amazon:B07359W3PC');assert.equal(h.store.erfb_mercari_publish_registry_v1.entries.old.status,'confirmed');
+ assert.equal((await h.send(del,dashboard)).removed,0);
+});

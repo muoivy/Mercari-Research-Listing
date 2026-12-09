@@ -1,0 +1,75 @@
+{
+  "manifest_version": 3,
+  "name": "Mercari Research & Listing",
+  "short_name": "Mercari R&L",
+  "version": "3.4.9",
+  "description": "Independent eBay/Amazon research, Mercari shop research and listing workspace.",
+  "permissions": [
+    "alarms",
+    "downloads",
+    "scripting",
+    "storage",
+    "tabs",
+    "unlimitedStorage",
+    "debugger",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://www.ebay.com/*",
+    "https://*.ebayimg.com/*",
+    "https://www.mercari.com/*",
+    "https://m.media-amazon.com/*",
+    "https://images-na.ssl-images-amazon.com/*",
+    "https://images-eu.ssl-images-amazon.com/*",
+    "https://images.amazon.com/*",
+    "https://u-mercari-images.mercdn.net/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.ebay.com/sch/*"
+      ],
+      "js": [
+        "inert-html.js",
+        "bulk-research/location-policy.js",
+        "parser.js",
+        "gallery.js",
+        "bridge.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.mercari.com/sell*"
+      ],
+      "js": [
+        "product-source.js",
+        "niche-fields.js",
+        "mercari-listing/strategies/direct-contract.js",
+        "mercari-content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "action": {
+    "default_title": "Mercari Research & Listing",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "minimum_chrome_version": "120"
+}

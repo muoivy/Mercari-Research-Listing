@@ -1,0 +1,2 @@
+PASS Google Sheets clipboard TSV and manual fallback; no new requests or writes
+PASS: actual download, 4 exact columns, 5 completed rows across pages, 4 actual IMAGE formulas, missing URL blank, no CDN fetch or embedded images, numeric source USD, missing source price blank, formula-safe text, no data changes, reactive button

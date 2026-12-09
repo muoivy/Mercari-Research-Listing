@@ -1,0 +1,7 @@
+PASS cancel restores selected profile, no data writes
+PASS create only adds one Mapping, retains selection, old profile fields, Queue, Undo and registry; Manual and Bulk selectors update
+PASS explicit edit remains supported without changing other profile or Queue references
+PASS reload preserves old and new profiles and original Queue assignments
+PASS Start preflight rejects a missing Bulk Gallery even if cached galleryCount is nonzero
+PASS Queue adds without confirm, no implicit listing, explicit Save Draft starts with correct manual gallery
+PASS Manual Library -> existing Listing Queue for Amazon/eBay; duplicate/registry guard; delete cancel, row & bulk deletion, independent snapshots, edits, source links, legacy storage preserved

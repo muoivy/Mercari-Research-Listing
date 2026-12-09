@@ -1,0 +1,967 @@
+TAP version 13
+# Subtest: requires an explicit US country, not currency, site, city or delivery address
+ok 1 - requires an explicit US country, not currency, site, city or delivery address
+  ---
+  duration_ms: 3.005197
+  type: 'test'
+  ...
+# Subtest: requires a current policy version and matching explicit location
+ok 2 - requires a current policy version and matching explicit location
+  ---
+  duration_ms: 1.080557
+  type: 'test'
+  ...
+# Subtest: all Fetch modes skip excluded records and recheck legacy and unknown candidates
+ok 3 - all Fetch modes skip excluded records and recheck legacy and unknown candidates
+  ---
+  duration_ms: 1.957351
+  type: 'test'
+  ...
+# Subtest: Bulk Queue intake independently rejects non-US and unverified IDs, preserving existing cards
+ok 4 - Bulk Queue intake independently rejects non-US and unverified IDs, preserving existing cards
+  ---
+  duration_ms: 8.148117
+  type: 'test'
+  ...
+# Subtest: remove multiple phrases, case-insensitively, and clean dangling separators
+ok 5 - remove multiple phrases, case-insensitively, and clean dangling separators
+  ---
+  duration_ms: 1.814078
+  type: 'test'
+  ...
+# Subtest: pair replacements by position and replace every occurrence
+ok 6 - pair replacements by position and replace every occurrence
+  ---
+  duration_ms: 0.239228
+  type: 'test'
+  ...
+# Subtest: one replacement is shared by every phrase
+ok 7 - one replacement is shared by every phrase
+  ---
+  duration_ms: 0.138481
+  type: 'test'
+  ...
+# Subtest: a blank replacement slot deletes only its paired phrase
+ok 8 - a blank replacement slot deletes only its paired phrase
+  ---
+  duration_ms: 1.589858
+  type: 'test'
+  ...
+# Subtest: no cascading replacements and longest overlapping phrase wins at same position
+ok 9 - no cascading replacements and longest overlapping phrase wins at same position
+  ---
+  duration_ms: 0.324985
+  type: 'test'
+  ...
+# Subtest: punctuation and replacement dollar syntax are literal
+ok 10 - punctuation and replacement dollar syntax are literal
+  ---
+  duration_ms: 0.305095
+  type: 'test'
+  ...
+# Subtest: quoted comma phrases, quoted replacements, CRLF and pasted comma-newline
+ok 11 - quoted comma phrases, quoted replacements, CRLF and pasted comma-newline
+  ---
+  duration_ms: 1.477905
+  type: 'test'
+  ...
+# Subtest: unmatched title unchanged and no title rules is identity
+ok 12 - unmatched title unchanged and no title rules is identity
+  ---
+  duration_ms: 0.295085
+  type: 'test'
+  ...
+# Subtest: invalid counts, duplicate conflict, empty search and orphan replacement rejected
+ok 13 - invalid counts, duplicate conflict, empty search and orphan replacement rejected
+  ---
+  duration_ms: 0.602174
+  type: 'test'
+  ...
+# Subtest: duplicate identical mappings are harmless
+ok 14 - duplicate identical mappings are harmless
+  ---
+  duration_ms: 0.690407
+  type: 'test'
+  ...
+# Subtest: Mercari identity is separate from eBay and Amazon, gallery is exact
+ok 15 - Mercari identity is separate from eBay and Amazon, gallery is exact
+  ---
+  duration_ms: 3.465595
+  type: 'test'
+  ...
+# Subtest: Mercari rejects other item media, avatar, foreign host and unrelated product URL
+ok 16 - Mercari rejects other item media, avatar, foreign host and unrelated product URL
+  ---
+  duration_ms: 1.125413
+  type: 'test'
+  ...
+# Subtest: Direct contract requires authorized content, actual condition and valid description, not reference category
+ok 17 - Direct contract requires authorized content, actual condition and valid description, not reference category
+  ---
+  duration_ms: 0.504309
+  type: 'test'
+  ...
+# Subtest: Category is accepted from live form without matching reference, except empty or placeholder
+ok 18 - Category is accepted from live form without matching reference, except empty or placeholder
+  ---
+  duration_ms: 3.093269
+  type: 'test'
+  ...
+# Subtest: Direct defaults select No Brand and New while preserving explicit actual condition
+ok 19 - Direct defaults select No Brand and New while preserving explicit actual condition
+  ---
+  duration_ms: 0.305162
+  type: 'test'
+  ...
+# Subtest: Shop snapshot keeps description and reference price separate from actual cost
+ok 20 - Shop snapshot keeps description and reference price separate from actual cost
+  ---
+  duration_ms: 3.333318
+  type: 'test'
+  ...
+# Subtest: Direct sequence never contains template or category click; legacy is unchanged
+ok 21 - Direct sequence never contains template or category click; legacy is unchanged
+  ---
+  duration_ms: 1.433739
+  type: 'test'
+  ...
+# PASS legacy 403 hold ignored, item 403 skipped, next items processed, checkpoint complete
+# PASS multiple 403 items never retried in same batch and never create global hold
+# PASS 429 rate limit still stops and persists 5-minute hold
+# 3/3 passing
+# Subtest: tests/ebay-403-no-hold.test.cjs
+ok 4 - tests/ebay-403-no-hold.test.cjs
+  ---
+  duration_ms: 47.502096
+  type: 'test'
+  ...
+# Subtest: export successful states only, including verified drafts and confirmed live regardless of mode
+ok 23 - export successful states only, including verified drafts and confirmed live regardless of mode
+  ---
+  duration_ms: 2.42062
+  type: 'test'
+  ...
+# Subtest: export exact current card values, single cover, original order, numeric source price and no writes
+ok 24 - export exact current card values, single cover, original order, numeric source price and no writes
+  ---
+  duration_ms: 4.08498
+  type: 'test'
+  ...
+# Subtest: missing/unsafe cover and invalid source price never substitute another image or fabricate a price
+ok 25 - missing/unsafe cover and invalid source price never substitute another image or fabricate a price
+  ---
+  duration_ms: 6.530501
+  type: 'test'
+  ...
+# Subtest: XLSX output has ZIP signature and spreadsheet MIME type
+ok 26 - XLSX output has ZIP signature and spreadsheet MIME type
+  ---
+  duration_ms: 3.184667
+  type: 'test'
+  ...
+# Subtest: XLSX emits actual IMAGE formulas, escapes URL quotes and XML, keeps titles as text, no drawing or media
+ok 27 - XLSX emits actual IMAGE formulas, escapes URL quotes and XML, keeps titles as text, no drawing or media
+  ---
+  duration_ms: 4.752154
+  type: 'test'
+  ...
+# Subtest: Google Sheets copy is raw four-column TSV with IMAGE, no header or Excel evaluation
+ok 28 - Google Sheets copy is raw four-column TSV with IMAGE, no header or Excel evaluation
+  ---
+  duration_ms: 1.07643
+  type: 'test'
+  ...
+# Subtest: Google Sheets TSV preserves four cells, protects formula-like titles, and retains full URL
+ok 29 - Google Sheets TSV preserves four cells, protects formula-like titles, and retains full URL
+  ---
+  duration_ms: 0.467084
+  type: 'test'
+  ...
+# Subtest: source price is independent of selling price; legacy and invalid source prices stay blank in both exports
+ok 30 - source price is independent of selling price; legacy and invalid source prices stay blank in both exports
+  ---
+  duration_ms: 12.443173
+  type: 'test'
+  ...
+# Subtest: explicit retry unlocks one pending card; preserves data, old attempt and other records; new reservation works normally
+ok 31 - explicit retry unlocks one pending card; preserves data, old attempt and other records; new reservation works normally
+  ---
+  duration_ms: 16.86184
+  type: 'test'
+  ...
+# Subtest: retry requires explicit user confirmation, matching attempt, current card and dashboard sender
+ok 32 - retry requires explicit user confirmation, matching attempt, current card and dashboard sender
+  ---
+  duration_ms: 3.71292
+  type: 'test'
+  ...
+# Subtest: active and unfinished paused batches refuse recovery; previously skipped paused item is allowed
+ok 33 - active and unfinished paused batches refuse recovery; previously skipped paused item is allowed
+  ---
+  duration_ms: 13.965551
+  type: 'test'
+  ...
+# Subtest: open old tab and known success evidence refuse retry, confirmed registry is immutable
+ok 34 - open old tab and known success evidence refuse retry, confirmed registry is immutable
+  ---
+  duration_ms: 9.271597
+  type: 'test'
+  ...
+# Subtest: concurrent manual retry and a late confirm are serialized and never overwrite confirmed data
+ok 35 - concurrent manual retry and a late confirm are serialized and never overwrite confirmed data
+  ---
+  duration_ms: 1.943216
+  type: 'test'
+  ...
+# Subtest: late confirmation for the old attempt before a new reservation wins over manual authorization
+ok 36 - late confirmation for the old attempt before a new reservation wins over manual authorization
+  ---
+  duration_ms: 3.567599
+  type: 'test'
+  ...
+# Subtest: bulk relisting authorizes both selected pending attempts in one write; confirmed and ordinary queued cards stay untouched
+ok 37 - bulk relisting authorizes both selected pending attempts in one write; confirmed and ordinary queued cards stay untouched
+  ---
+  duration_ms: 3.627952
+  type: 'test'
+  ...
+# Subtest: bulk relisting skips open tabs, changed cards and result evidence without resetting their data
+ok 38 - bulk relisting skips open tabs, changed cards and result evidence without resetting their data
+  ---
+  duration_ms: 9.570538
+  type: 'test'
+  ...
+# Subtest: bulk relisting refuses confirmation missing, wrong sender, running and paused jobs
+ok 39 - bulk relisting refuses confirmation missing, wrong sender, running and paused jobs
+  ---
+  duration_ms: 11.662932
+  type: 'test'
+  ...
+# Subtest: late confirmation wins before and after bulk authorization, protecting the old successful listing
+ok 40 - late confirmation wins before and after bulk authorization, protecting the old successful listing
+  ---
+  duration_ms: 4.60902
+  type: 'test'
+  ...
+# Subtest: Real content handler: Regular XL exact label -> committed XL (46-48)
+ok 41 - Real content handler: Regular XL exact label -> committed XL (46-48)
+  ---
+  duration_ms: 16.574758
+  type: 'test'
+  ...
+# Subtest: Real content handler: Tall XL is different from Regular XL
+ok 42 - Real content handler: Tall XL is different from Regular XL
+  ---
+  duration_ms: 9.738252
+  type: 'test'
+  ...
+# Subtest: Pointer-only React mock: CDP opens and can commit option when DOM click is ignored
+ok 43 - Pointer-only React mock: CDP opens and can commit option when DOM click is ignored
+  ---
+  duration_ms: 2417.50026
+  type: 'test'
+  ...
+# Subtest: Visible Size field with missing Queue selection fails, no default size
+ok 44 - Visible Size field with missing Queue selection fails, no default size
+  ---
+  duration_ms: 4.575392
+  type: 'test'
+  ...
+# Subtest: Poster without field skips Size
+ok 45 - Poster without field skips Size
+  ---
+  duration_ms: 2.66572
+  type: 'test'
+  ...
+# Subtest: Browser-native mouse fallback opens empty dropdown when all synthetic events fail
+ok 46 - Browser-native mouse fallback opens empty dropdown when all synthetic events fail
+  ---
+  duration_ms: 2414.81506
+  type: 'test'
+  ...
+# Subtest: Shoe actual DOM: CDP opens and DOM-clicks exact 6.5 (39.5)
+ok 47 - Shoe actual DOM: CDP opens and DOM-clicks exact 6.5 (39.5)
+  ---
+  duration_ms: 2413.415631
+  type: 'test'
+  ...
+# Subtest: shared JSON appends two sources concurrently; no write to legacy keys
+ok 48 - shared JSON appends two sources concurrently; no write to legacy keys
+  ---
+  duration_ms: 35.505524
+  type: 'test'
+  ...
+# Subtest: repeat same source/id updates rather than appends; full title preserved
+ok 49 - repeat same source/id updates rather than appends; full title preserved
+  ---
+  duration_ms: 25.153901
+  type: 'test'
+  ...
+# Subtest: failed capture, unsafe URL, wrong ID and non-popup sender do not mutate data
+ok 50 - failed capture, unsafe URL, wrong ID and non-popup sender do not mutate data
+  ---
+  duration_ms: 27.806518
+  type: 'test'
+  ...
+# Subtest: partial recapture cannot discard previously saved full gallery
+ok 51 - partial recapture cannot discard previously saved full gallery
+  ---
+  duration_ms: 19.747865
+  type: 'test'
+  ...
+# Subtest: wrong tab and corrupted store rejected without replacing data
+ok 52 - wrong tab and corrupted store rejected without replacing data
+  ---
+  duration_ms: 8.294799
+  type: 'test'
+  ...
+# Subtest: Amazon recapture expands a one-image record in place; protects full gallery even without warning
+ok 53 - Amazon recapture expands a one-image record in place; protects full gallery even without warning
+  ---
+  duration_ms: 29.820452
+  type: 'test'
+  ...
+# Subtest: eBay recapture retains the existing behavior when smaller gallery has no warning
+ok 54 - eBay recapture retains the existing behavior when smaller gallery has no warning
+  ---
+  duration_ms: 23.687829
+  type: 'test'
+  ...
+# Subtest: no stored diagnostic; remove legacy key; verify exact gallery and reject stale reader
+ok 55 - no stored diagnostic; remove legacy key; verify exact gallery and reject stale reader
+  ---
+  duration_ms: 25.959868
+  type: 'test'
+  ...
+# Subtest: Manual Library delete is dashboard-only, serialized, and leaves Queue and Registry unchanged
+ok 56 - Manual Library delete is dashboard-only, serialized, and leaves Queue and Registry unchanged
+  ---
+  duration_ms: 25.937958
+  type: 'test'
+  ...
+# Subtest: manual JSON uses both sources, retains titles/prices/images and never modifies input
+ok 57 - manual JSON uses both sources, retains titles/prices/images and never modifies input
+  ---
+  duration_ms: 3.199469
+  type: 'test'
+  ...
+# Subtest: source, search ID/title, min/max, sorting; non-mutating filter
+ok 58 - source, search ID/title, min/max, sorting; non-mutating filter
+  ---
+  duration_ms: 4.025939
+  type: 'test'
+  ...
+# Subtest: empty and corrupt JSON handled; invalid rows never removed from storage
+ok 59 - empty and corrupt JSON handled; invalid rows never removed from storage
+  ---
+  duration_ms: 3.077285
+  type: 'test'
+  ...
+# Subtest: view model excludes unsafe URLs and deduplicates; latest wins by source/ID
+ok 60 - view model excludes unsafe URLs and deduplicates; latest wins by source/ID
+  ---
+  duration_ms: 1.189193
+  type: 'test'
+  ...
+# Subtest: capture reader and manifest versions stay synchronized
+ok 61 - capture reader and manifest versions stay synchronized
+  ---
+  duration_ms: 53.180337
+  type: 'test'
+  ...
+# Subtest: manual status precedence and Queue eligibility are independent of selection
+ok 62 - manual status precedence and Queue eligibility are independent of selection
+  ---
+  duration_ms: 0.23959
+  type: 'test'
+  ...
+# Subtest: Trusted input click invokes mousePressed + mouseReleased then detaches
+ok 63 - Trusted input click invokes mousePressed + mouseReleased then detaches
+  ---
+  duration_ms: 8.201459
+  type: 'test'
+  ...
+# Subtest: Exact allowlisted Size option can receive native click
+ok 64 - Exact allowlisted Size option can receive native click
+  ---
+  duration_ms: 2.229864
+  type: 'test'
+  ...
+# Subtest: Unknown Size option is rejected before debugger attaches
+ok 65 - Unknown Size option is rejected before debugger attaches
+  ---
+  duration_ms: 3.971318
+  type: 'test'
+  ...
+# Subtest: Wrong tab URL is rejected before debugger attaches
+ok 66 - Wrong tab URL is rejected before debugger attaches
+  ---
+  duration_ms: 1.384872
+  type: 'test'
+  ...
+# Subtest: Debugger conflict fails clearly without pretending click succeeded
+ok 67 - Debugger conflict fails clearly without pretending click succeeded
+  ---
+  duration_ms: 2.124132
+  type: 'test'
+  ...
+# Subtest: Debugger command failure detaches and fails
+ok 68 - Debugger command failure detaches and fails
+  ---
+  duration_ms: 1.476208
+  type: 'test'
+  ...
+# Subtest: Restricted CDP supports Shipping payer trigger, accepts only exact Yes option
+ok 69 - Restricted CDP supports Shipping payer trigger, accepts only exact Yes option
+  ---
+  duration_ms: 2.480755
+  type: 'test'
+  ...
+# Subtest: verified T-Shirt dropdown: 10 Regular + 7 Tall + 4 Big unique aria-labels
+ok 70 - verified T-Shirt dropdown: 10 Regular + 7 Tall + 4 Big unique aria-labels
+  ---
+  duration_ms: 1.212164
+  type: 'test'
+  ...
+# Subtest: poster no size; T-Shirt exact size required
+ok 71 - poster no size; T-Shirt exact size required
+  ---
+  duration_ms: 0.870933
+  type: 'test'
+  ...
+# Subtest: unknown required dynamic fields fail closed instead of inventing selectors
+ok 72 - unknown required dynamic fields fail closed instead of inventing selectors
+  ---
+  duration_ms: 0.945567
+  type: 'test'
+  ...
+# Subtest: legacy Tshirt profile requires size despite stored requiresSize:false
+ok 73 - legacy Tshirt profile requires size despite stored requiresSize:false
+  ---
+  duration_ms: 0.451987
+  type: 'test'
+  ...
+# Subtest: observed Men > Tops > T-shirts category requires size
+ok 74 - observed Men > Tops > T-shirts category requires size
+  ---
+  duration_ms: 1.805316
+  type: 'test'
+  ...
+# Subtest: Observed Shoes size exact labels and mapping family constraints
+ok 75 - Observed Shoes size exact labels and mapping family constraints
+  ---
+  duration_ms: 0.294547
+  type: 'test'
+  ...
+# Subtest: Create Listing: 404 twice, then hydrated form; reload budget persisted
+ok 76 - Create Listing: 404 twice, then hydrated form; reload budget persisted
+  ---
+  duration_ms: 7.127946
+  type: 'test'
+  ...
+# Subtest: Create Listing: a complete tab is not enough; wait for hydration without reload
+ok 77 - Create Listing: a complete tab is not enough; wait for hydration without reload
+  ---
+  duration_ms: 1.041313
+  type: 'test'
+  ...
+# Subtest: Create Listing: missing content response cannot prove pristine form; pause without reload
+ok 78 - Create Listing: missing content response cannot prove pristine form; pause without reload
+  ---
+  duration_ms: 3.975833
+  type: 'test'
+  ...
+# Subtest: Create Listing: repeated 404 is bounded; budget remains exhausted on resume
+ok 79 - Create Listing: repeated 404 is bounded; budget remains exhausted on resume
+  ---
+  duration_ms: 3.578399
+  type: 'test'
+  ...
+# Subtest: Create Listing: login, rate restriction or redirect never triggers a refresh
+ok 80 - Create Listing: login, rate restriction or redirect never triggers a refresh
+  ---
+  duration_ms: 0.687498
+  type: 'test'
+  ...
+# Subtest: Create Listing: existing form data or ZIP mismatch stops without reload
+ok 81 - Create Listing: existing form data or ZIP mismatch stops without reload
+  ---
+  duration_ms: 0.478449
+  type: 'test'
+  ...
+# Subtest: Create Listing: Stop request interrupts before reload
+ok 82 - Create Listing: Stop request interrupts before reload
+  ---
+  duration_ms: 0.453966
+  type: 'test'
+  ...
+# Subtest: Create Listing: about:blank and missing URL are transient; wait without reload
+ok 83 - Create Listing: about:blank and missing URL are transient; wait without reload
+  ---
+  duration_ms: 0.374982
+  type: 'test'
+  ...
+# Subtest: Create Listing: stuck about:blank is never reloaded
+ok 84 - Create Listing: stuck about:blank is never reloaded
+  ---
+  duration_ms: 0.933996
+  type: 'test'
+  ...
+# Subtest: Create Listing: waits for price, description and template fields
+ok 85 - Create Listing: waits for price, description and template fields
+  ---
+  duration_ms: 1.016796
+  type: 'test'
+  ...
+# Subtest: Create Listing: runtime refresh shares the three-reload budget
+ok 86 - Create Listing: runtime refresh shares the three-reload budget
+  ---
+  duration_ms: 1.293006
+  type: 'test'
+  ...
+# Subtest: Prepared manual form: allowed filled but never reloaded
+ok 87 - Prepared manual form: allowed filled but never reloaded
+  ---
+  duration_ms: 0.540392
+  type: 'test'
+  ...
+# PASS: confirmation -> registry -> queue -> finish; no second click
+# PASS: independent Published Registry blocks duplicate
+# PASS: bounded pre-submit recovery with fresh form
+# PASS: unknown publish skipped without repeat submission
+# PASS: recovery after worker restart from canonical confirmation URL
+# PASS: late confirmation event reconciles old pending item
+# PASS: Stop checkpoints before irreversible click; Resume finishes
+# PASS: 100-item mock queue fully drained, 100 distinct confirmation registry entries
+# PASS: platform verification pauses whole queue; no bypass or repeated publish
+# PASS: invalid input is isolated and remaining tasks continue
+# PASS: concurrent Start calls do not create two engines
+# PASS: cannot schedule a Size-required shirt without explicit exact Size
+# PASS: selected Size remains in durable batch snapshot through form fill
+# PASS: manual Amazon and eBay draft route uses snapshots, Cover Only / All Images, no Bulk DB
+# PASS: worker refuses stale Queue/Mapping snapshots at Start
+# PASS: disabled List parks filled form, resume verifies same tab, then continues without duplicate click
+# PASS: missing Save Draft pauses; closed parked tab does not restart automatically
+# PASS: explicit commit refusal releases registry without advancing or closing form
+# PASS: Save Draft explicit pre-click refusal pauses and resumes original form
+# PASS: two initial 404s recover on same tab before gallery import and single submission
+# PASS: persistent 404 parks original tab; manual recovery resumes current item without extra reload
+# PASS: tabs.create rejection pauses first item; explicit resume creates one tab and publishes once
+# PASS: new about:blank tab settles to /sell/ without reload or duplicate creation
+# PASS: fresh precommit readiness parks current item before reservation; resume succeeds once
+# PASS: lost publish acknowledgment does not resend through injection fallback
+# PASS: Relisting Start rechecks authorization; confirmed, pending and ordinary queued IDs never open a tab
+# PASS: Relisting cannot replace a paused batch
+# PASS: Direct category review parks same tab and resumes without duplicate import or publish
+# PASS: persistent runner VM tests
+# Subtest: tests/persistent-runner.test.cjs
+ok 13 - tests/persistent-runner.test.cjs
+  ---
+  duration_ms: 9721.857879
+  type: 'test'
+  ...
+# Subtest: concurrent Dashboard snapshots: only the current writer succeeds, no silent overwrite
+ok 89 - concurrent Dashboard snapshots: only the current writer succeeds, no silent overwrite
+  ---
+  duration_ms: 7.755573
+  type: 'test'
+  ...
+# Subtest: worker patch reads the latest snapshot and preserves user edits and other products
+ok 90 - worker patch reads the latest snapshot and preserves user edits and other products
+  ---
+  duration_ms: 8.244501
+  type: 'test'
+  ...
+# Subtest: active worker blocks UI mutation but allows no-op and worker status patch
+ok 91 - active worker blocks UI mutation but allows no-op and worker status patch
+  ---
+  duration_ms: 4.902894
+  type: 'test'
+  ...
+# Subtest: clear + undo and mapping updates use atomic guarded writes; stale undo cannot replace latest backup
+ok 92 - clear + undo and mapping updates use atomic guarded writes; stale undo cannot replace latest backup
+  ---
+  duration_ms: 7.558233
+  type: 'test'
+  ...
+# Subtest: storage object key reordering is not a conflict; row ordering remains significant
+ok 93 - storage object key reordering is not a conflict; row ordering remains significant
+  ---
+  duration_ms: 3.715935
+  type: 'test'
+  ...
+# Subtest: worker rejects a non-dashboard sender and unrelated storage keys
+ok 94 - worker rejects a non-dashboard sender and unrelated storage keys
+  ---
+  duration_ms: 1.85259
+  type: 'test'
+  ...
+# Subtest: createMapping appends only the new ID without changing any existing profile, Queue, undo or registry
+ok 95 - createMapping appends only the new ID without changing any existing profile, Queue, undo or registry
+  ---
+  duration_ms: 5.836776
+  type: 'test'
+  ...
+# Subtest: createMapping rejects built-ins even before initial Mapping storage, duplicate and reserved IDs
+ok 96 - createMapping rejects built-ins even before initial Mapping storage, duplicate and reserved IDs
+  ---
+  duration_ms: 5.009337
+  type: 'test'
+  ...
+# Subtest: concurrent create requests cannot overwrite a new profile; active engine and non-dashboard sender are rejected
+ok 97 - concurrent create requests cannot overwrite a new profile; active engine and non-dashboard sender are rejected
+  ---
+  duration_ms: 7.231558
+  type: 'test'
+  ...
+# Subtest: Shipping Yes already selected: no click or CDP
+ok 98 - Shipping Yes already selected: no click or CDP
+  ---
+  duration_ms: 12.56466
+  type: 'test'
+  ...
+# Subtest: Shipping No -> Yes via DOM, React visible and hidden value verified
+ok 99 - Shipping No -> Yes via DOM, React visible and hidden value verified
+  ---
+  duration_ms: 12.507658
+  type: 'test'
+  ...
+# Subtest: Shipping dropdown DOM cannot open: restricted CDP fallback
+ok 100 - Shipping dropdown DOM cannot open: restricted CDP fallback
+  ---
+  duration_ms: 1308.09003
+  type: 'test'
+  ...
+# Subtest: Shipping Yes option DOM click ignored: CDP fallback
+ok 101 - Shipping Yes option DOM click ignored: CDP fallback
+  ---
+  duration_ms: 2206.976529
+  type: 'test'
+  ...
+# Subtest: No debugger + no DOM open: fail closed, leave Shipping No
+ok 102 - No debugger + no DOM open: fail closed, leave Shipping No
+  ---
+  duration_ms: 1304.287378
+  type: 'test'
+  ...
+# Subtest: Explicit opt-out leaves Shipping No untouched
+ok 103 - Explicit opt-out leaves Shipping No untouched
+  ---
+  duration_ms: 1.785181
+  type: 'test'
+  ...
+# Subtest: Uses one normal background tab and reads two stable snapshots while tab is loading
+ok 104 - Uses one normal background tab and reads two stable snapshots while tab is loading
+  ---
+  duration_ms: 6.414931
+  type: 'test'
+  ...
+# Subtest: Known HTTP 403 is not automatically reopened; existing manually opened tab is read without navigation
+ok 105 - Known HTTP 403 is not automatically reopened; existing manually opened tab is read without navigation
+  ---
+  duration_ms: 1.043761
+  type: 'test'
+  ...
+# Subtest: Current access denial stops immediately and leaves the owned tab for inspection
+ok 106 - Current access denial stops immediately and leaves the owned tab for inspection
+  ---
+  duration_ms: 0.343488
+  type: 'test'
+  ...
+# Subtest: Missing listing is per-item and wrong seller is rejected
+ok 107 - Missing listing is per-item and wrong seller is rejected
+  ---
+  duration_ms: 0.823633
+  type: 'test'
+  ...
+# Subtest: Tab creation or navigation failure stops, never creates a replacement
+ok 108 - Tab creation or navigation failure stops, never creates a replacement
+  ---
+  duration_ms: 1.688643
+  type: 'test'
+  ...
+# Subtest: Changed tab is not navigated or closed
+ok 109 - Changed tab is not navigated or closed
+  ---
+  duration_ms: 0.629191
+  type: 'test'
+  ...
+# Subtest: Incomplete gallery returns partial after bounded wait; pause prevents the next probe
+ok 110 - Incomplete gallery returns partial after bounded wait; pause prevents the next probe
+  ---
+  duration_ms: 2.724546
+  type: 'test'
+  ...
+# Subtest: Image cache reuses verified pairs and expired or failed entries are rechecked
+ok 111 - Image cache reuses verified pairs and expired or failed entries are rechecked
+  ---
+  duration_ms: 1.454159
+  type: 'test'
+  ...
+# Subtest: Same observed and original URL is decoded only once; pause prevents image work
+ok 112 - Same observed and original URL is decoded only once; pause prevents image work
+  ---
+  duration_ms: 0.509426
+  type: 'test'
+  ...
+# Subtest: Collector preserves checkpoints and stops immediately on HTTP 429
+ok 113 - Collector preserves checkpoints and stops immediately on HTTP 429
+  ---
+  duration_ms: 4.258056
+  type: 'test'
+  ...
+# Subtest: Collector continues after missing item, marks incomplete gallery partial
+ok 114 - Collector continues after missing item, marks incomplete gallery partial
+  ---
+  duration_ms: 1.567101
+  type: 'test'
+  ...
+# Subtest: Collector pause does not overwrite item or start next request
+ok 115 - Collector pause does not overwrite item or start next request
+  ---
+  duration_ms: 0.917438
+  type: 'test'
+  ...
+# Subtest: Collector retains last error reason and item identity in progress and final summary
+ok 116 - Collector retains last error reason and item identity in progress and final summary
+  ---
+  duration_ms: 0.971933
+  type: 'test'
+  ...
+# Subtest: Incomplete detail records distinguish missing fields and unverified gallery count
+ok 117 - Incomplete detail records distinguish missing fields and unverified gallery count
+  ---
+  duration_ms: 1.270943
+  type: 'test'
+  ...
+# Subtest: Previously restricted item without a manual tab is skipped without overwriting its error
+ok 118 - Previously restricted item without a manual tab is skipped without overwriting its error
+  ---
+  duration_ms: 1.554374
+  type: 'test'
+  ...
+# Subtest: Complete verified record is recognized without another read
+ok 119 - Complete verified record is recognized without another read
+  ---
+  duration_ms: 0.145648
+  type: 'test'
+  ...
+# Subtest: Initial blank and previous committed URL during requested navigation are treated as transitional, not a redirect
+ok 120 - Initial blank and previous committed URL during requested navigation are treated as transitional, not a redirect
+  ---
+  duration_ms: 0.928482
+  type: 'test'
+  ...
+# Subtest: Gallery expanding during render must settle before the DOM is accepted
+ok 121 - Gallery expanding during render must settle before the DOM is accepted
+  ---
+  duration_ms: 0.903318
+  type: 'test'
+  ...
+# Subtest: Shop and item identities exclude sell, search and other origins
+ok 122 - Shop and item identities exclude sell, search and other origins
+  ---
+  duration_ms: 2.447435
+  type: 'test'
+  ...
+# Subtest: Reference price prefers strikethrough and does not accept arbitrary text
+ok 123 - Reference price prefers strikethrough and does not accept arbitrary text
+  ---
+  duration_ms: 0.293279
+  type: 'test'
+  ...
+# Subtest: Unscaled URL retains image identity and does not invent image indexes
+ok 124 - Unscaled URL retains image identity and does not invent image indexes
+  ---
+  duration_ms: 2.201475
+  type: 'test'
+  ...
+# Subtest: Verified original size wins over resized URL, fallback remains observed
+ok 125 - Verified original size wins over resized URL, fallback remains observed
+  ---
+  duration_ms: 0.841132
+  type: 'test'
+  ...
+# Subtest: Card refresh preserves detail gallery, description and original thumbnail
+ok 126 - Card refresh preserves detail gallery, description and original thumbnail
+  ---
+  duration_ms: 1.145416
+  type: 'test'
+  ...
+# Subtest: Handoff stores references but never invents cost or direct publish payload
+ok 127 - Handoff stores references but never invents cost or direct publish payload
+  ---
+  duration_ms: 0.329958
+  type: 'test'
+  ...
+# Subtest: Library filters reference price, shop, search and prepared status
+ok 128 - Library filters reference price, shop, search and prepared status
+  ---
+  duration_ms: 1.181338
+  type: 'test'
+  ...
+# Subtest: Low-resolution fallback remains incomplete; previous complete details survive partial refresh
+ok 129 - Low-resolution fallback remains incomplete; previous complete details survive partial refresh
+  ---
+  duration_ms: 0.425758
+  type: 'test'
+  ...
+# Subtest: Profile 208 but 50 distinct cards: stable bottom completes without forcing the profile count
+ok 130 - Profile 208 but 50 distinct cards: stable bottom completes without forcing the profile count
+  ---
+  duration_ms: 5.384857
+  type: 'test'
+  ...
+# Subtest: Matching counter cannot skip bottom stability, and late AJAX loading extends collection
+ok 131 - Matching counter cannot skip bottom stability, and late AJAX loading extends collection
+  ---
+  duration_ms: 2.448327
+  type: 'test'
+  ...
+# Subtest: Unknown profile count can still complete on stable bottom
+ok 132 - Unknown profile count can still complete on stable bottom
+  ---
+  duration_ms: 3.316506
+  type: 'test'
+  ...
+# Subtest: Persistent loader never becomes a false successful completion
+ok 133 - Persistent loader never becomes a false successful completion
+  ---
+  duration_ms: 2.444728
+  type: 'test'
+  ...
+# Subtest: Invalid cards leave scan incomplete instead of hiding the read error
+ok 134 - Invalid cards leave scan incomplete instead of hiding the read error
+  ---
+  duration_ms: 2.979918
+  type: 'test'
+  ...
+# Subtest: Missing list with nonzero advisory count is not successful; a settled zero count can finish
+ok 135 - Missing list with nonzero advisory count is not successful; a settled zero count can finish
+  ---
+  duration_ms: 3.336309
+  type: 'test'
+  ...
+# Subtest: Pause and changed view preserve checkpoint data without marking completion
+ok 136 - Pause and changed view preserve checkpoint data without marking completion
+  ---
+  duration_ms: 2.820052
+  type: 'test'
+  ...
+# Subtest: Changing viewport or list height resets stable bottom confirmation
+ok 137 - Changing viewport or list height resets stable bottom confirmation
+  ---
+  duration_ms: 2.486928
+  type: 'test'
+  ...
+# Subtest: User-verified one-session CDP workflow for 29-option Shoes family
+ok 138 - User-verified one-session CDP workflow for 29-option Shoes family
+  ---
+  duration_ms: 148.568788
+  type: 'test'
+  ...
+# Subtest: One-session CDP workflow selects exact aria-label for T-Shirt
+ok 139 - One-session CDP workflow selects exact aria-label for T-Shirt
+  ---
+  duration_ms: 146.261003
+  type: 'test'
+  ...
+# Subtest: Rejected label/group mismatch before debugger attaches
+ok 140 - Rejected label/group mismatch before debugger attaches
+  ---
+  duration_ms: 4.582263
+  type: 'test'
+  ...
+# Subtest: Debugger conflict reports error without selecting or attaching
+ok 141 - Debugger conflict reports error without selecting or attaching
+  ---
+  duration_ms: 3.780641
+  type: 'test'
+  ...
+# Subtest: Publish waits for real List button to become enabled, without clicking
+ok 142 - Publish waits for real List button to become enabled, without clicking
+  ---
+  duration_ms: 3.627985
+  type: 'test'
+  ...
+# Subtest: Draft checks Save Draft only, even if List is disabled or absent
+ok 143 - Draft checks Save Draft only, even if List is disabled or absent
+  ---
+  duration_ms: 3.161165
+  type: 'test'
+  ...
+# Subtest: Persistent disabled List returns a bounded failure with button diagnostics
+ok 144 - Persistent disabled List returns a bounded failure with button diagnostics
+  ---
+  duration_ms: 6.306173
+  type: 'test'
+  ...
+# Subtest: Missing/hidden/ambiguous/ARIA-disabled controls are not accepted
+ok 145 - Missing/hidden/ambiguous/ARIA-disabled controls are not accepted
+  ---
+  duration_ms: 8.719529
+  type: 'test'
+  ...
+# Subtest: An enabled List button does not bypass price/form errors
+ok 146 - An enabled List button does not bypass price/form errors
+  ---
+  duration_ms: 3.644777
+  type: 'test'
+  ...
+# Subtest: Commit refuses disabled List synchronously without scheduling a click
+ok 147 - Commit refuses disabled List synchronously without scheduling a click
+  ---
+  duration_ms: 1.684571
+  type: 'test'
+  ...
+# Subtest: Final commit clicks the current enabled button once without a delayed timer
+ok 148 - Final commit clicks the current enabled button once without a delayed timer
+  ---
+  duration_ms: 1.556975
+  type: 'test'
+  ...
+# Subtest: Commit explicitly refuses if the button becomes disabled on scroll
+ok 149 - Commit explicitly refuses if the button becomes disabled on scroll
+  ---
+  duration_ms: 1.853861
+  type: 'test'
+  ...
+# Subtest: Blocked action reports visible invalid controls without recording values
+ok 150 - Blocked action reports visible invalid controls without recording values
+  ---
+  duration_ms: 2.913275
+  type: 'test'
+  ...
+# Subtest: Manual navigation skips the worker-owned tab; Prepare opens an independent fresh /sell/ tab
+ok 151 - Manual navigation skips the worker-owned tab; Prepare opens an independent fresh /sell/ tab
+  ---
+  duration_ms: 6.391825
+  type: 'test'
+  ...
+# Subtest: Manual Save Draft validates existing filled form without any reload
+ok 152 - Manual Save Draft validates existing filled form without any reload
+  ---
+  duration_ms: 4.026126
+  type: 'test'
+  ...
+# Subtest: Manual Save Draft never reloads an unavailable page
+ok 153 - Manual Save Draft never reloads an unavailable page
+  ---
+  duration_ms: 2.619819
+  type: 'test'
+  ...
+# Subtest: Shared tab manager rejects failed creation and invalid tab IDs
+ok 154 - Shared tab manager rejects failed creation and invalid tab IDs
+  ---
+  duration_ms: 2.285612
+  type: 'test'
+  ...
+1..154
+# tests 154
+# suites 0
+# pass 154
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10328.198414

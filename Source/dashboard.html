@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mercari Research &amp; Listing</title><link rel="stylesheet" href="dashboard.css"><link rel="stylesheet" href="listing.css"><script src="db.js" defer></script><script src="bulk-research/location-policy.js" defer></script><script src="inert-html.js" defer></script><script src="gallery.js" defer></script><script src="dashboard.js" defer></script><script src="niche-fields.js" defer></script><script src="product-source.js" defer></script><script src="mercari-listing/strategies/direct-contract.js" defer></script><script src="mercari-listing/queue/queue-contract.js" defer></script><script src="mercari-listing/queue/queue-client.js" defer></script><script src="mercari-listing/engine/page-readiness.js" defer></script><script src="mercari-listing/engine/tab-manager.js" defer></script><script src="listing.js" defer></script><link rel="stylesheet" href="app/app-shell.css"><link rel="stylesheet" href="manual-research/manual-dashboard.css"><script src="manual-research/manual-library.js" defer></script><script src="manual-research/manual-dashboard.js" defer></script><link rel="stylesheet" href="shop-research/workspace/shop-dashboard.css"><script src="shop-research/readers/dom-reader.js" defer></script><script src="shop-research/storage/shop-repository.js" defer></script><script src="shop-research/services/tab-manager.js" defer></script><script src="shop-research/services/image-quality.js" defer></script><script src="shop-research/services/detail-tab-reader.js" defer></script><script src="shop-research/services/collector.js" defer></script><script src="shop-research/services/queue-adapter.js" defer></script><script src="shop-research/workspace/shop-library.js" defer></script><script src="shop-research/workspace/shop-dashboard.js" defer></script><script src="app/app-shell.js" defer></script></head>
+<body>
+<header class="top"><div class="brand"><div class="mark">M</div><div><div class="eyebrow">eBay · Amazon · Mercari · v3.4.9</div><h1>Mercari Research <em>&amp; Listing</em></h1><p>eBay Bulk Research · Manual Product Research · Mercari Shop Research · Mercari Auto Listing</p></div></div><div class="right"><span class="pill" id="connection">Chưa kết nối eBay</span><button id="connect" type="button" class="blue-ghost">Kết nối tab eBay</button></div></header>
+<main>
+  <nav class="bre-nav" aria-label="Khu vực làm việc">
+    <button type="button" class="bre-nav-button" data-bre-tab="bulk" aria-pressed="true">
+      <span class="bre-nav-heading"><span class="bre-nav-title">eBay Bulk Research</span></span>
+      <small class="bre-nav-description">Quét sản phẩm tại US · Phân tích Sold / Watchers / Cart</small>
+    </button>
+    <button type="button" class="bre-nav-button" data-bre-tab="manual" aria-pressed="false">
+      <span class="bre-nav-heading"><span class="bre-nav-title">Manual Product Research</span><span class="bre-nav-count" id="manual-nav-count" hidden></span></span>
+      <small class="bre-nav-description">Thu thập từng sản phẩm Amazon / eBay bằng GET PRODUCT</small>
+    </button>
+    <button type="button" class="bre-nav-button" data-bre-tab="shop" aria-pressed="false">
+      <span class="bre-nav-heading"><span class="bre-nav-title">Mercari Shop Research</span><span class="bre-nav-count" id="shop-nav-count" hidden></span></span>
+      <small class="bre-nav-description">Nghiên cứu shop · Gallery / Description · Chuẩn bị Queue</small>
+    </button>
+    <button type="button" class="bre-nav-button" data-bre-tab="listing" aria-pressed="false">
+      <span class="bre-nav-heading"><span class="bre-nav-title">Mercari Auto Listing</span><span class="bre-nav-count" id="manual-nav-queue" hidden></span></span>
+      <small class="bre-nav-description">Quản lý Queue · Lưu nháp / Đăng bán tự động</small>
+    </button>
+  </nav>
+  <section data-bre-view="bulk" class="notice" id="notice" role="status" aria-live="polite">Sẵn sàng. Chỉ request khi bạn bấm Collect hoặc Fetch. Dữ liệu sẽ lưu trong IndexedDB của extension.</section>
+  <section data-bre-view="bulk" class="stats" aria-label="Thống kê">
+    <article><span>ID ứng viên / US</span><strong id="s-total">0</strong></article><article><span>US đã xác minh</span><strong id="s-checked">0</strong></article><article><span>Có Sold xác minh</span><strong id="s-sold">0</strong></article><article><span>Chờ xác minh vị trí</span><strong id="s-pending">0</strong></article><article><span>Thiếu chỉ số / lỗi</span><strong id="s-unknown">0</strong></article><article><span>US ở cả hai mode</span><strong id="s-both">0</strong></article>
+  </section>
+  <section data-bre-view="bulk" class="columns">
+    <article class="panel"><div class="panel-title"><div class="stage">01</div><div><h2>Collect Products</h2><p>US Only · Newly Listed / Best Match / Both · gom ID ứng viên, lưu nguồn và rank</p></div></div>
+      <div class="form-grid">
+        <label class="wide">Keyword<input id="keyword" value="t shirt" maxlength="150" placeholder="vintage graphic t shirt" autocomplete="off"></label>
+        <label class="wide">Search mode<select id="search-mode"><option value="both">Both · Newly Listed + Best Match</option><option value="new">Newly Listed · _sop=10</option><option value="best">Best Match · _sop=12</option></select></label>
+        <label>Trang bắt đầu<input id="start-page" type="number" min="1" max="60" value="1"></label>
+        <label>Số trang<input id="pages" type="number" min="1" max="60" value="10"></label>
+        <label>Bước trang<input id="step-page" type="number" min="1" max="60" value="1"></label>
+        <label>Trang tối đa<input id="max-page" type="number" min="1" max="60" value="60"></label>
+      </div>
+      <div class="btn-row"><button class="primary" id="collect">Collect Products</button><button class="light" id="resume-collect">Tiếp tục Collect</button></div>
+      <div class="substat" id="collect-status">Chưa có phiên Collect.</div>
+    </article>
+    <article class="panel"><div class="panel-title"><div class="stage">02</div><div><h2>Fetch Metrics</h2><p>Xác minh Located in: United States trước khi lưu chỉ số và Gallery</p></div></div>
+      <div class="form-grid">
+        <label>Keyword trong DB<select id="fetch-keyword"><option value="">Tất cả từ khóa</option></select></label>
+        <label>Nhóm sản phẩm<select id="fetch-mode"><option value="pending">Chờ xác minh / Chưa đọc / Lỗi</option><option value="missing">Thiếu Sold / Watch / Cart</option><option value="refresh">Cập nhật lại tất cả</option></select></label>
+        <label>Phạm vi Fetch<select id="fetch-scope"><option value="batch">Theo số lượng nhập</option><option value="all">∞ Không giới hạn · toàn bộ ID phù hợp</option></select></label>
+        <div class="batch-group"><label for="batch">Item mỗi đợt</label><div class="batch-inline"><input id="batch" type="number" min="1" step="1" value="100" placeholder="Ví dụ 1000" title="Không giới hạn tối đa; nếu muốn tất cả hãy bấm nút vô hạn"><button type="button" id="batch-infinite" class="infinite-btn" aria-pressed="false" title="Chuyển sang Fetch không giới hạn số item">∞</button></div><small id="batch-info" class="batch-info">Không giới hạn mức nhập (ví dụ 1000 hoặc 10000)</small></div>
+        <label>Ưu tiên ID<select id="queue-order"><option value="both">Có ở Both trước, rồi Best Match rank</option><option value="best">Best Match rank nhỏ trước</option><option value="balanced">Trải đều các trang đã Collect</option><option value="new">Newly Listed rank nhỏ trước</option></select></label>
+        <label>Chế độ<select id="speed"><option value="GENTLE">Gentle · 2 luồng</option><option value="FAST">Fast · 3 luồng</option></select></label>
+      </div>
+      <label class="check"><input type="checkbox" id="auto-log" checked> Tự xuất .log khi hoàn thành hoặc dừng</label>
+      <label class="check"><input type="checkbox" id="force-refresh"> Cho phép đọc lại kết quả dưới 10 phút (chỉ khi chủ động kiểm tra)</label>
+      <div class="btn-row"><button class="primary" id="fetch">Fetch Metrics</button><button class="light" id="resume-fetch">Tiếp tục Fetch</button><button class="light" id="control">Test Sold mẫu</button></div><p class="hint">Bấm ∞ để Fetch toàn bộ ID phù hợp đã lưu tại thời điểm bắt đầu, hoặc nhập bất kỳ số nguyên dương nào (không còn giới hạn 500). Dữ liệu được checkpoint theo item. HTTP 403 trên từng ITEM được ghi lỗi rồi bỏ qua để tiếp tục. HTTP 429 vẫn dừng vì giới hạn request; Dashboard phải mở khi Fetch.</p>
+      <div class="substat" id="fetch-status">Chưa có phiên Fetch.</div>
+    </article>
+  </section>
+  <section data-bre-view="bulk" class="progress-panel"><div class="progress-head"><div><b id="run-title">Không có tác vụ đang chạy</b><p id="run-detail">Dữ liệu được lưu ngay sau từng trang hoặc từng item.</p></div><div class="btn-row"><button id="pause" class="light" disabled>Tạm dừng</button><button id="stop" class="danger" disabled>Dừng</button></div></div><div class="track"><div id="progress-fill" style="width:0%"></div></div><div class="progress-footer"><span id="progress-count">0 / 0</span><span id="request-state">Chưa gửi request</span></div></section>
+  <section data-bre-view="bulk" class="panel gallery-panel" id="gallery-panel">
+    <div class="panel-title"><div class="stage">03</div><div><h2>Gallery Downloader · ảnh lưu vào thư mục</h2><p>Tải trực tiếp từ dashboard; không tự mở tab item. Chỉ lấy ảnh gallery được xác minh, không lấy ảnh đề xuất.</p></div></div>
+    <div class="gallery-controls">
+      <label>Phạm vi download<select id="gallery-scope"><option value="page">100 sản phẩm ở trang kết quả hiện tại</option><option value="filtered">Tất cả sản phẩm khớp bộ lọc</option></select></label>
+      <label>Điều kiện<select id="gallery-mode"><option value="pending">Chưa tải thành công</option><option value="all">Tải lại tất cả</option></select></label>
+      <div class="gallery-actions"><button id="gallery-start" class="primary" type="button">Tải ảnh theo bộ lọc</button><button id="gallery-resume" class="light" type="button">Tiếp tục tải ảnh</button></div>
+    </div>
+    <div class="substat" id="gallery-status">Sẵn sàng. Bấm icon tải ảnh ngay trước cột Giá. Mỗi listing có thư mục riêng trong Downloads/eBay-Galleries/ItemID/.</div>
+    <p class="hint">Nếu Fetch Metrics đã có URL gallery, downloader sử dụng lại để tiết kiệm một lượt request HTML. Khi thiếu gallery, tool thử đọc HTML item trực tiếp mà không mở tab. 403 ở Gallery chỉ dừng lượt tải ảnh hiện tại, không khóa request 5 phút; 429 vẫn giới hạn request. Ảnh lỗi/không xác minh được sẽ báo riêng. Mở dashboard trong suốt quá trình tải.</p>
+  </section>
+  <section data-bre-view="bulk" class="results"><div class="results-head"><div><h2>04 · Filter & Rank</h2><p id="location-policy-summary">Chỉ hiển thị sản phẩm US đã xác minh vị trí.</p><p>Đổi bộ lọc không gửi request mới. “—” nghĩa là chưa xác minh, không phải 0.</p></div><div class="export-btns"><button id="export-filter" class="light">Export lọc CSV</button><button id="export-all" class="light">Export DB US JSON</button><button id="export-log" class="light">Export .log</button></div></div>
+    <div class="filters">
+      <label>Tìm tên / ID<input id="text-filter" placeholder="Tên sản phẩm / ID"></label>
+      <label>Keyword nguồn<select id="source-keyword"><option value="">Tất cả từ khóa</option></select></label>
+      <label>Nguồn Search<select id="source-filter"><option value="all">Tất cả nguồn</option><option value="both">Có trong Both cùng keyword</option><option value="best">Có trong Best Match</option><option value="new">Có trong Newly Listed</option></select></label>
+      <label>Best Match Rank ≤<input id="max-best-rank" type="number" min="1" placeholder="Ví dụ 100"></label>
+      <label>Trạng thái<select id="status-filter"><option value="all">Tất cả</option><option value="verified">Đã đọc đủ Sold & UTC</option><option value="known-sold">Có Sold xác minh</option><option value="partial">Thiếu chỉ số</option><option value="error">Lỗi request</option></select></label>
+      <label>Tuổi từ (ngày)<input id="min-age" type="number" min="0" max="36500" step="0.1" placeholder="Không giới hạn"></label>
+      <label>Tuổi đến (ngày)<input id="max-age" type="number" min="0" max="36500" step="0.1" placeholder="Không giới hạn"></label>
+      <label>Sold ≥<input id="min-sold" type="number" min="0" placeholder="Không bắt buộc"></label>
+      <label>Watchers ≥<input id="min-watch" type="number" min="0" placeholder="Không bắt buộc"></label>
+      <label>Cart ≥<input id="min-cart" type="number" min="0" placeholder="Không bắt buộc"></label>
+      <label>Sắp xếp<select id="sort"><option value="lastSeen">Mới thu thập</option><option value="pace">Sold/ngày cao</option><option value="sold">Sold cao</option><option value="watch">Watchers cao</option><option value="cart">Cart cao</option><option value="age">Ngày đăng mới</option><option value="bestRank">Best Match rank tốt</option><option value="newRank">Newly Listed rank tốt</option><option value="title">Tên A-Z</option></select></label>
+    </div>
+    <div class="table-meta"><span id="match-count">0 sản phẩm</span><div class="page-buttons"><button id="prev">Trước</button><span id="page-number">Trang 1/1</span><button id="next">Sau</button></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Sản phẩm</th><th class="gallery-head" title="Tải bộ ảnh vào thư mục"><span aria-label="Tải ảnh">Ảnh ↓</span></th><th>Giá</th><th>Queue</th><th>Nguồn / Mode</th><th>BM Rank*</th><th>New Rank*</th><th>Ngày đăng UTC</th><th>Sold</th><th>Watch</th><th>Cart</th><th>Sold/ngày*</th><th>Tình trạng</th></tr></thead><tbody id="table-body"><tr><td class="empty" colspan="13">Chưa có dữ liệu. Hãy bắt đầu bằng Collect Products.</td></tr></tbody></table></div>
+    <p class="footnote">* Rank = vị trí quan sát trong HTML Search, quy đổi theo mức 240 card/trang (có thể bao gồm quảng cáo), không phải thứ hạng cố định hay bằng chứng doanh số. Chỉ ghi số rank khi có position thực từ HTML. Best Match phụ thuộc ngữ cảnh người tìm kiếm. Sold/ngày = tổng Sold / tuổi listing (tối thiểu 1 ngày). Đây là tỷ lệ trung bình, không phải số đơn bán thực tế mỗi ngày. Các trường thiếu được giữ null. Trang eBay có thể thay đổi cấu trúc và trả 403/429; extension không cố vượt chặn.</p>
+  </section>
+  <section id="manual-library" data-bre-view="manual" hidden>
+    <div class="panel manual-overview">
+      <div class="manual-intro">
+        <div class="manual-intro-copy"><div class="eyebrow">MANUAL RESEARCH · LOCAL JSON</div><h2>Manual Product Library</h2><p>Amazon / eBay · Sản phẩm từ GET PRODUCT, tự động đồng bộ.</p></div>
+        <div class="manual-intro-actions"><span class="manual-sync" id="manual-sync" role="status">Đang đọc dữ liệu…</span><button type="button" id="manual-refresh" class="light">Làm mới</button><button type="button" id="manual-export-all" class="light" disabled>Download JSON</button></div>
+      </div>
+    <div class="manual-stats" aria-label="Thống kê Manual Research">
+      <article><span>Tổng sản phẩm</span><strong id="manual-total">—</strong></article><article><span>Amazon</span><strong id="manual-amazon">—</strong></article><article><span>eBay</span><strong id="manual-ebay">—</strong></article><article><span>Tổng ảnh đã lưu</span><strong id="manual-images">—</strong></article><article class="manual-kpi-new"><span>Chưa Queue</span><strong id="manual-new">—</strong></article><article class="manual-kpi-queued"><span>Trong Queue</span><strong id="manual-queued">—</strong></article><article class="manual-kpi-published"><span>Đã đăng</span><strong id="manual-published">—</strong></article>
+    </div>
+    </div>
+    <div class="results manual-results">
+      <div class="results-head manual-results-head"><h2>Danh sách sản phẩm</h2><p>Giữ nguyên Title và giá nguồn · Bấm số ảnh để xem Gallery.</p></div>
+      <div class="manual-filters filters">
+        <label>Tìm sản phẩm<input id="manual-query" type="search" placeholder="Title / ASIN / Item ID"></label>
+        <label>Nguồn<select id="manual-source"><option value="all">Tất cả nguồn</option><option value="amazon">Amazon</option><option value="ebay">eBay</option></select></label>
+        <label>Giá từ (USD)<input id="manual-min" type="number" min="0" step="0.01" placeholder="Không giới hạn"></label>
+        <label>Giá đến (USD)<input id="manual-max" type="number" min="0" step="0.01" placeholder="Không giới hạn"></label>
+        <label>Sắp xếp<select id="manual-sort"><option value="newest">Mới thu thập</option><option value="oldest">Cũ nhất</option><option value="priceAsc">Giá thấp → cao</option><option value="priceDesc">Giá cao → thấp</option><option value="title">Title A–Z</option><option value="images">Nhiều ảnh nhất</option></select></label>
+        <label>Trạng thái<select id="manual-status-filter"><option value="all">Tất cả trạng thái</option><option value="new">Chưa Queue</option><option value="queued">Trong Queue</option><option value="published">Đã đăng</option><option value="pending">Chờ xác minh</option><option value="invalid">Thiếu ảnh</option></select></label><div class="manual-filter-actions"><button type="button" id="manual-reset" class="light">Xóa bộ lọc</button></div>
+      </div>
+      <div class="manual-toolbar">
+        <div class="manual-selection">
+          <div class="manual-selection-count"><strong id="manual-selected">0 đã chọn</strong><span id="manual-eligible" class="manual-eligible" role="status">0 có thể thêm</span></div>
+          <button type="button" id="manual-select-filtered" class="light" disabled>Chọn tất cả đang lọc</button><button type="button" id="manual-deselect" class="light" disabled>Bỏ chọn</button>
+        </div>
+        <div class="manual-actions">
+          <label class="manual-mapping-label">Mapping<select id="manual-mapping" aria-label="Mapping khi thêm Queue" disabled><option value="">Đang tải Mapping…</option></select></label>
+          <button type="button" id="manual-queue-selected" class="primary" disabled>+ Queue đã chọn</button><button type="button" id="manual-delete-selected" class="light manual-delete" disabled>Xóa đã chọn</button><button type="button" id="manual-export-selected" class="light" disabled>Export JSON đã chọn</button>
+        </div>
+      </div>
+      <div class="manual-feedback" id="manual-feedback" hidden>
+        <div class="manual-message-row" id="manual-message-row" hidden><div id="manual-message" class="manual-message" role="status" aria-live="polite" hidden></div><button type="button" id="manual-dismiss-message" class="manual-dismiss" aria-label="Đóng thông báo" title="Đóng thông báo">×</button></div>
+        <div id="manual-queue-info" class="manual-queue-info" role="status" aria-live="polite" hidden></div>
+      </div>
+      <div class="table-wrap manual-table-wrap" tabindex="0" role="region" aria-label="Danh sách sản phẩm, cuộn ngang nếu cần">
+        <table class="manual-table"><colgroup><col class="manual-col-check"><col class="manual-col-product"><col class="manual-col-source"><col class="manual-col-price"><col class="manual-col-photos"><col class="manual-col-date"><col class="manual-col-state"><col class="manual-col-actions"></colgroup><thead><tr><th class="manual-check-col"><input type="checkbox" id="manual-select-page" aria-label="Chọn sản phẩm trang này" disabled></th><th>Sản phẩm</th><th>Nguồn</th><th>Giá nguồn</th><th>Gallery</th><th>Thu thập lúc</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="manual-body"><tr><td class="empty" colspan="8">Đang đọc dữ liệu…</td></tr></tbody></table>
+      </div>
+      <div class="table-meta manual-pagination"><span id="manual-match">0 sản phẩm</span><div class="page-buttons"><label class="manual-page-size">Hiển thị <select id="manual-page-size" aria-label="Sản phẩm mỗi trang"><option value="25">25</option><option value="50" selected>50</option><option value="100">100</option></select></label><button type="button" id="manual-prev" disabled>Trước</button><span id="manual-page">Trang 1/1</span><button type="button" id="manual-next" disabled>Sau</button></div></div>
+      <p class="manual-footnote">Queue lưu bản sao độc lập. Xóa tại đây không xóa Queue hoặc lịch sử đăng. Kiểm tra Mapping, giá bán và dữ liệu tại Mercari Listing trước khi chạy.</p>
+    </div>
+    <dialog id="manual-gallery" class="manual-gallery"><div class="manual-gallery-head"><div><div class="eyebrow" id="manual-gallery-meta"></div><h2 id="manual-gallery-title">Gallery</h2></div><button type="button" class="light" id="manual-gallery-close" aria-label="Đóng Gallery">Đóng</button></div><div id="manual-gallery-grid" class="manual-gallery-grid"></div><p class="hint">Ảnh tham chiếu từ CDN của sản phẩm. Bấm ảnh để mở URL gốc.</p></dialog>
+  </section>
+  <section id="shop-library" data-bre-view="shop" hidden>
+    <article class="panel shop-panel">
+      <div class="shop-head"><div><div class="eyebrow">MERCARI · SHOP RESEARCH · LOCAL DATABASE</div><h2>Mercari Shop Research</h2><p>Nghiên cứu shop · Thu thập theo từng tab đang mở · Lưu riêng dữ liệu từng shop.</p></div><button id="shop-refresh" class="light" type="button">Làm mới tab / DB</button></div>
+      <div class="shop-connect">
+        <label>Shop đang mở trong Chrome<select id="shop-tabs"><option value="">Chọn shop…</option></select></label>
+        <button id="shop-scan" class="primary" type="button" disabled>Quét shop</button>
+        <button id="shop-stop" class="light" type="button" disabled>Tạm dừng</button>
+      </div>
+      <div id="shop-job" class="substat" role="status" aria-live="polite">Mở trang /u/.../ của shop và chọn tab để bắt đầu. Chỉ quét khi bạn bấm nút.</div>
+      <p id="shop-scan-counts" class="shop-small" hidden></p>
+      <progress id="shop-progress" value="0" max="1" hidden aria-label="Tiến trình Shop Research"></progress>
+      <p class="shop-note">Chỉ sử dụng khi việc thu thập được phép. Quét danh sách đang hiển thị (For Sale / Sold và bộ lọc trên shop), từ đầu trang, lưu theo từng vùng cuộn. Số Items trên hồ sơ chỉ để tham khảo. Lượt quét kết thúc khi đến cuối danh sách hiện có và dữ liệu ổn định. Giữ Dashboard và tab shop mở trong khi quét.</p>
+    </article>
+    <div class="stats shop-stats"><article><span>Shop đã lưu</span><strong id="shop-count">0</strong></article><article><span>Tổng sản phẩm</span><strong id="shop-total">0</strong></article><article><span>Chi tiết đầy đủ</span><strong id="shop-ready">0</strong></article><article><span>Chưa đủ chi tiết</span><strong id="shop-missing">0</strong></article><article><span>Ảnh đã xác minh</span><strong id="shop-images">0</strong></article><article><span>Đã chuẩn bị Queue</span><strong id="shop-staged">0</strong></article></div>
+    <div class="results shop-results">
+      <div class="shop-head"><div><h2>Shop Product Library</h2><p id="shop-summary">Chưa có dữ liệu.</p></div><div class="shop-inline"><button id="shop-export" class="light" type="button">Download JSON</button><button id="shop-delete-shop" class="danger-ghost" type="button" disabled>Xóa shop đã lưu</button></div></div>
+      <div class="filters shop-filters">
+        <label>Shop đã lưu<select id="shop-filter"><option value="">Tất cả shop</option></select></label>
+        <label>Tìm Title / Item ID<input id="shop-query" type="search" placeholder="Tìm sản phẩm…"></label>
+        <label>Trạng thái bán<select id="shop-status"><option value="">Tất cả</option><option value="active">For Sale</option><option value="sold">Sold</option><option value="unknown">Chưa rõ</option></select></label>
+        <label>Chi tiết<select id="shop-detail-filter"><option value="">Tất cả</option><option value="new">Chưa đọc</option><option value="ready">Đầy đủ</option><option value="partial">Thiếu dữ liệu</option><option value="error">Lỗi</option></select></label>
+        <label>Giá tham chiếu từ ($)<input id="shop-min" type="number" step="0.01" min="0" placeholder="Không giới hạn"></label>
+        <label>Giá tham chiếu đến ($)<input id="shop-max" type="number" step="0.01" min="0" placeholder="Không giới hạn"></label>
+        <label>Sắp xếp<select id="shop-sort"><option value="newest">Mới thu thập</option><option value="priceAsc">Giá thấp → cao</option><option value="priceDesc">Giá cao → thấp</option><option value="title">Title A–Z</option><option value="photos">Nhiều ảnh nhất</option></select></label>
+        <label>Chuẩn bị Queue<select id="shop-stage-filter"><option value="">Tất cả</option><option value="staged">Đã chuẩn bị</option></select></label>
+      </div>
+      <div class="shop-toolbar"><div class="shop-inline"><strong id="shop-selected">0 đã chọn</strong><button id="shop-select-all" class="light" type="button">Chọn tất cả đang lọc</button><button id="shop-deselect" class="light" type="button">Bỏ chọn</button><button id="shop-reset" class="light" type="button">Xóa bộ lọc</button></div><div class="shop-inline"><button id="shop-details" class="primary" type="button" disabled>Đọc chi tiết đã chọn</button><button id="shop-delete" class="danger-ghost" type="button" disabled>Xóa đã chọn</button></div></div>
+      <p class="shop-note">Đọc chi tiết dùng một tab nền, bỏ qua item đã đủ dữ liệu. Item từng bị từ chối truy cập: mở và kiểm tra trang thủ công trước khi đọc lại; không tự tải lại. Giữ Dashboard mở trong khi đọc.</p>
+      <div class="shop-toolbar shop-handoff"><div><strong>Chuẩn bị chuyển sang Auto Listing</strong><p>+ Queue: Direct Listing không dùng Template. Chỉ chọn hàng hóa và nội dung/ảnh bạn có quyền đăng; giá đối thủ không phải giá vốn.</p></div><div class="shop-inline"><label>Mapping vận chuyển<select id="shop-mapping"><option value="">Chọn sau</option></select></label><label>Condition thực tế<select id="shop-direct-condition"><option value="ConditionNew" selected>New (mặc định)</option><option value="ConditionLikeNew">Like new</option><option value="ConditionGood">Good</option><option value="ConditionFair">Fair</option><option value="ConditionPoor">Poor</option></select></label><button id="shop-add-queue" class="primary" type="button" disabled>+ Queue (0)</button><button id="shop-prepare" class="light" type="button" disabled>Chuẩn bị Queue (0)</button><button id="shop-unstage" class="light" type="button" disabled>Bỏ chuẩn bị</button><button id="shop-export-stage" class="light" type="button" disabled>Export dữ liệu chuẩn bị</button></div></div>
+      <div class="table-wrap shop-table-wrap"><table class="shop-table"><thead><tr><th><input type="checkbox" id="shop-page-check" aria-label="Chọn trang hiện tại"></th><th>Sản phẩm / Item ID</th><th>Shop</th><th>Giá tham chiếu</th><th>Trạng thái</th><th>Gallery / Description</th><th>Chuẩn bị Queue</th><th>Thao tác</th></tr></thead><tbody id="shop-body"><tr><td class="empty" colspan="8">Chưa có dữ liệu.</td></tr></tbody></table></div>
+      <div class="table-meta"><span id="shop-match">0 sản phẩm</span><div class="page-buttons"><label>Hiển thị<select id="shop-page-size"><option>25</option><option selected>50</option><option>100</option></select></label><button id="shop-prev" type="button" disabled>Trước</button><span id="shop-page">1/1</span><button id="shop-next" type="button" disabled>Sau</button></div></div>
+    </div>
+    <dialog id="shop-detail-dialog" class="manual-gallery shop-dialog"><div class="shop-head"><div><div id="shop-dialog-meta" class="eyebrow"></div><h2 id="shop-dialog-title"></h2></div><button id="shop-dialog-close" class="light" type="button">Đóng</button></div><section id="shop-dialog-error" class="shop-detail-error" hidden><strong>Thông báo đọc chi tiết</strong><p id="shop-dialog-error-text"></p><small id="shop-dialog-error-time"></small></section><div id="shop-dialog-images" class="shop-gallery"></div><h3>Description (tham chiếu)</h3><pre id="shop-dialog-description"></pre></dialog>
+  </section>
+  <section data-bre-view="listing" id="mercari-listing" hidden class="listing-section panel">
+    <div class="listing-head"><div><h2>05 · Mercari Multi-Niche Listing Workspace</h2><p>Thẻ sản phẩm có ảnh · Sửa trực tiếp và hàng loạt · Auto Draft / Publish LIVE bằng một nút, từng listing một</p></div><button class="light" id="mlt-open-mercari">Mở Mercari /sell</button></div>
+    <div class="listing-toolbar"><button id="mlt-add-page" class="light">+ 100 sản phẩm trang Bulk</button><button id="mlt-add-filtered" class="light">+ Toàn bộ Filter Bulk</button><span id="mlt-queue-count">0 sản phẩm</span><span class="listing-counter" id="mlt-published-ledger-count">Lịch sử chống trùng: đang tải...</span><button type="button" class="light" id="mlt-export-completed" disabled>↓ Export Excel (0)</button><button type="button" class="primary" id="mlt-copy-sheets" disabled>Copy Google Sheets (0)</button><div class="listing-queue-clear-actions"><button type="button" class="danger-ghost listing-clear-queue-button" id="mlt-clear-all-queue" disabled title="Xóa mọi sản phẩm đang chờ trong Queue; không xóa dữ liệu eBay hoặc lịch sử đã đăng">Xóa toàn bộ Queue</button><button type="button" class="light listing-undo-clear-button" id="mlt-undo-clear-queue" hidden>↶ Hoàn tác xóa</button></div></div>
+    <div id="mlt-export-feedback" class="listing-counter" role="status" aria-live="polite"></div><dialog id="mlt-sheets-copy-dialog" class="listing-sheets-copy-dialog" aria-labelledby="mlt-sheets-copy-title"><div class="listing-toolbar"><h3 id="mlt-sheets-copy-title">Copy Google Sheets</h3><button type="button" class="light" id="mlt-sheets-copy-close">Đóng</button></div><p>Trình duyệt chưa cho phép copy tự động. Nhấn Ctrl+A, Ctrl+C trong ô dưới đây, sau đó dán (Ctrl+V) vào cột A của dòng trống trên Google Sheets.</p><textarea id="mlt-sheets-copy-text" readonly rows="8" aria-label="Dữ liệu Google Sheets để sao chép" spellcheck="false" wrap="off"></textarea></dialog><p class="listing-clear-queue-note">Clear All chỉ xóa danh sách dự định list. <strong>Không ảnh hưởng</strong> dữ liệu eBay, Mapping hay lịch sử chống đăng trùng Mercari. Có thể hoàn tác và thêm listing mới ngay. Copy Google Sheets hoặc Export Excel trước khi xóa Queue để lưu các listing đã hoàn thành.</p>
+    <div class="listing-grid listing-grid--single">
+      <div class="listing-card">
+        <h3>Niche Profile Manager <span class="niche-v310-label">v3.1 · Dynamic Fields</span></h3>
+        <label>Mapping<select id="mlt-mapping-picker"><option value="poster">Poster</option></select></label>
+        <p id="mlt-mapping-mode" class="mapping-create-note" role="status" hidden><strong>Đang tạo Mapping mới</strong> · Profile đang chọn ở trên được giữ nguyên. Điền thông tin mới rồi bấm Tạo Mapping hoặc Hủy.</p>
+        <div class="listing-fields">
+          <label>Mapping ID<input id="mlt-niche-id" value="poster" maxlength="40"></label>
+          <label>Tên ngách<input id="mlt-niche-name" value="Poster" maxlength="70"></label>
+          <label>Mercari Template (trống nếu chỉ Direct)<input id="mlt-template" value="Poster 16x24''" maxlength="120"></label>
+          <label>Category expected (optional)<input id="mlt-category-path" placeholder="Men > Tops > T-shirts" maxlength="120"></label>
+          <label>Carrier<input id="mlt-carrier" value="USPS Ground Advantage" maxlength="100"></label>
+          <label>Weight (oz)<input id="mlt-weight" type="number" min="0.1" max="1000" step="0.1" value="8"></label>
+          <label>Expected Ships from ZIP<input id="mlt-shipzip" value="64093" inputmode="numeric" maxlength="5" placeholder="64093"></label>
+        </div>
+        <div class="listing-checks mapping-toggle-grid" role="group" aria-label="Tùy chọn Mercari Mapping">
+          <label class="mapping-toggle"><input id="mlt-no-brand" type="checkbox" checked><span class="mapping-toggle-copy"><strong>No Brand</strong><small>Không có thương hiệu / Not sure</small></span></label>
+          <label class="mapping-toggle"><input id="mlt-condition-new" type="checkbox" checked><span class="mapping-toggle-copy"><strong>Condition: New</strong><small>Sản phẩm thực tế phải mới</small></span></label>
+          <label class="mapping-toggle"><input id="mlt-shoebox" type="checkbox" checked><span class="mapping-toggle-copy"><strong>Fits in shoebox</strong><small>Kiện hàng vừa hộp giày</small></span></label>
+          <label class="mapping-toggle"><input id="mlt-overwrite" type="checkbox"><span class="mapping-toggle-copy"><strong>Template Overwrite</strong><small>Cho phép Mercari thay dữ liệu khi áp Template</small></span></label>
+          <label class="mapping-toggle"><input id="mlt-requires-size" type="checkbox"><span class="mapping-toggle-copy"><strong>Size Required</strong><small>T-Shirt / Shoes: chọn đúng Size từng sản phẩm hoặc Bulk</small></span></label>
+          <label class="mapping-toggle"><input id="mlt-free-shipping-yes" type="checkbox" checked><span class="mapping-toggle-copy"><strong>Free Shipping → Yes</strong><small>Người bán trả phí ship. Mặc định Yes; bỏ chọn để không tự thay.</small></span></label>
+        </div>
+        <div class="listing-toolbar"><button id="mlt-save-mapping" class="primary">Lưu Mapping</button><button id="mlt-add-mapping" class="light">+ Mapping mới</button><button id="mlt-cancel-mapping" class="light" type="button" hidden>Hủy tạo mới</button><button id="mlt-apply-bulk" class="light">Áp dụng Mapping cho toàn Queue</button></div>
+        <p id="mlt-mapping-feedback" class="mapping-feedback" role="status" aria-live="polite" hidden></p>
+        <p class="niche-profile-note"><strong>Profile có sẵn:</strong> Poster và T-Shirt. Để đăng giày, tạo Mapping với đúng tên Template giày trên tài khoản và Category có Shoes; chọn nhóm Shoes cho Queue. Size giày đã xác minh 29 lựa chọn. Free Shipping Yes = người bán trả phí ship.</p>
+        <p class="hint">Expected Ships from ZIP phải trùng ZIP đang hiển thị trong Mercari; extension không tự thay địa chỉ. Trọng lượng/Condition phải đúng hàng thật. Nhịp điền có khoảng nghỉ và kiểm tra DOM. Chỉ chạy hàng loạt khi bấm nút Auto Draft / Publish LIVE.</p>
+      </div>
+    </div>
+    <p class="hint" id="mlt-image-use-note">Khi bấm Prepare, Lưu nháp hoặc Đăng thật, bạn xác nhận có quyền sử dụng ảnh và thông tin đúng với hàng hóa mình sở hữu. Thêm vào Queue chưa chạy listing.</p>
+    <div class="listing-readiness" aria-label="Queue preflight">
+      <div><small>Sẵn sàng</small><strong id="mlt-count-ready">0</strong></div><div><small>Cần sửa</small><strong id="mlt-count-review">0</strong></div><div><small>Hoàn thành</small><strong id="mlt-count-done">0</strong></div><div><small>Chờ xác minh</small><strong id="mlt-count-pending">0</strong></div>
+      </div><p class="hint">Preflight kiểm tra dữ liệu cục bộ theo chế độ Draft / Publish hiện tại. Gallery Bulk sẽ được kiểm tra lại trước Start; không thay thế kiểm tra form Mercari thực tế. <button type="button" class="light" id="mlt-refresh-preflight">Kiểm tra lại Gallery</button></p>
+      <div class="listing-bulk-panel">
+      <div class="listing-bulk-title"><div><h3>Listing Queue · Chỉnh sửa ngay trên từng thẻ</h3><p>Ảnh đại diện Amazon / eBay, Title, Price, Mapping, chế độ ảnh và vị trí Queue được sửa tại mỗi thẻ. Thay đổi được lưu tại chỗ.</p></div><div class="listing-toolbar"><button class="light" id="mlt-select-all">Chọn tất cả</button><button class="light" id="mlt-clear-selection">Bỏ chọn</button><strong id="mlt-selected-count">0 đã chọn</strong><button class="light" id="mlt-select-ready">Chọn sẵn sàng đang lọc</button><span id="mlt-selected-ready" class="listing-counter" aria-live="polite">0 sẵn sàng</span></div></div>
+      <div class="listing-workspace-filters">
+        <label>Tìm Item ID / Title<input id="mlt-queue-search" type="search" placeholder="Lọc nhanh Queue..."></label>
+        <label>Ngách<select id="mlt-queue-filter-map"><option value="">Tất cả ngách</option></select></label>
+        <label>Trạng thái<select id="mlt-queue-filter-state"><option value="">Mọi trạng thái</option><option value="readiness:ready">Sẵn sàng</option><option value="readiness:review">Cần sửa (Preflight)</option><option value="readiness:done">Hoàn thành</option><option value="readiness:pending">Chờ xác minh</option><option value="queued">Chưa xử lý</option><option value="published-confirmed">Đã đăng</option><option value="needs-review">Cần kiểm tra</option><option value="publish-unverified">Đăng chưa rõ</option></select></label>
+        <button type="button" id="mlt-select-visible" class="light">Chọn tất cả đang lọc</button>
+        <span id="mlt-queue-visible-count" class="listing-counter">Hiển thị toàn Queue</span>
+      </div>
+      <div class="listing-bulk-fields">
+        <label>Đổi Mapping<select id="mlt-bulk-map"><option value="">Không thay đổi</option></select></label>
+        <label>Nhóm Size T-Shirt / Shoes<select id="mlt-bulk-size-group"><option value="">Không đổi Size</option><option value="Regular">Regular</option><option value="Tall">Tall</option><option value="Big">Big</option><option value="Shoes">Shoes</option></select></label>
+        <label>Size cho các sản phẩm đã chọn<select id="mlt-bulk-size" disabled><option value="">Chọn nhóm Size trước</option></select></label>
+        <label>Đổi chế độ ảnh<select id="mlt-bulk-photos"><option value="">Không thay đổi</option><option value="all">All Images</option><option value="cover">Cover Only</option></select></label>
+        <label>Kiểu cập nhật giá<select id="mlt-bulk-price-mode"><option value="">Tự động: giá cố định khi nhập số</option><option value="fixed">Giá cố định (USD)</option><option value="percent">Tăng/giảm theo %</option></select></label>
+        <label>Giá mới / số phần trăm<input id="mlt-bulk-price" type="number" step="0.01" placeholder="Ví dụ: 28 → đặt đồng giá $28"><small class="bulk-control-hint">Chỉ cần nhập giá; mặc định áp dụng USD cố định.</small></label>
+        <div class="listing-bulk-title-fields">
+          <label>Thêm đầu Title<input id="mlt-bulk-prefix" maxlength="80" placeholder="Không bắt buộc"></label>
+          <label>Thêm cuối Title<input id="mlt-bulk-suffix" maxlength="80" placeholder="Không bắt buộc"></label>
+          <label>Tìm trong Title<textarea id="mlt-bulk-find" rows="3" maxlength="4000" spellcheck="false" placeholder="FREE SHIPPING, Poster Style, Vintage"></textarea><small class="bulk-control-hint">Nhiều từ/cụm từ, cách nhau bằng dấu phẩy hoặc xuống dòng. Tìm chuỗi con, không phân biệt hoa/thường.</small></label>
+          <label>Thay bằng<textarea id="mlt-bulk-replace" rows="3" maxlength="4000" spellcheck="false" placeholder="Để trống để xóa tất cả cụm tìm"></textarea><small class="bulk-control-hint">Một cụm = thay chung; nhiều cụm = thay theo thứ tự. Để trống = xóa. Ô trống giữa hai dấu phẩy = xóa cụm tương ứng.</small></label>
+          <small class="bulk-control-hint listing-bulk-title-help">Dùng dấu ngoặc kép cho cụm có dấu phẩy, ví dụ "Black, White". Title kết quả tối đa 80 ký tự.</small>
+        </div>
+      </div>
+      <div class="listing-toolbar listing-bulk-actions"><button id="mlt-bulk-apply" class="primary">✓ Áp dụng cho thẻ đã chọn</button><button id="mlt-bulk-all" class="light">✓ Áp dụng toàn bộ Queue</button><span id="mlt-bulk-summary" class="listing-counter" aria-live="polite">Giá nhập vào sẽ tự dùng kiểu giá cố định nếu chưa chọn kiểu khác.</span></div>
+    </div>
+    <div class="listing-toolbar"><button id="mlt-cards-prev" class="light">← Trước</button><span id="mlt-cards-page">Trang 1/1</span><button id="mlt-cards-next" class="light">Sau →</button><span class="listing-counter">36 thẻ/trang · Chọn tất cả áp dụng cho toàn Queue</span></div>
+    <div class="listing-cards" id="mlt-queue-body"><p class="listing-queue-empty">Queue trống. Bấm + Queue ở phần Filter &amp; Rank.</p></div>
+    <section class="listing-batch-panel" aria-label="Mercari sequential batch">
+      <div class="listing-head"><div><h3>Persistent Multi-Niche Auto Listing Engine v3.1</h3><p>Bấm Start một lần, Engine xử lý Queue bằng checkpoint độc lập với Dashboard. Phục hồi sau service worker restart; không retry lệnh Publish không rõ kết quả.</p></div><strong id="mlt-batch-progress">Chưa chạy</strong></div>
+      <div class="listing-batch-controls"><label>Chế độ<select id="mlt-batch-mode"><option value="draft">Save Draft tuần tự</option><option value="publish">PUBLISH LIVE — Đăng bán thật</option></select></label><label>Giới hạn mỗi lượt (0 = hết các thẻ được chọn)<input id="mlt-batch-limit" type="number" min="0" max="10000" value="0"></label><label>Khoảng nghỉ giữa listing (giây, tối thiểu)<input id="mlt-batch-gap" type="number" min="25" max="180" value="45"></label></div>
+      <p class="hint"><strong>Mercari Image Fit 1:1:</strong> Ảnh không vuông được căn giữa trên nền trắng 1600 × 1600, giữ nguyên tỷ lệ, không cắt ảnh. Ảnh đã vuông giữ nguyên file gốc. Áp dụng cho Cover Only / All Images; Gallery Downloader không thay đổi.</p>
+      <p class="hint listing-live-hint"><strong>Đăng thật bằng 1 lần bấm:</strong> Khi bạn chọn PUBLISH LIVE rồi bấm nút bắt đầu, extension đăng thật những thẻ đã chọn, không hỏi xác nhận thêm. Chỉ dùng ảnh/nội dung có quyền đăng và kiểm tra giá, Condition, cân nặng trước khi chạy. Nếu lỗi trước đăng, thử phục hồi có giới hạn; nếu kết quả đăng chưa rõ, khóa chống trùng và ghi nhận cần kiểm tra trong khi xử lý các item khác. Khi bị yêu cầu xác minh tài khoản, Engine tạm dừng.</p>
+      <div class="listing-engine-progress" style="margin:12px 0 7px"><progress id="mlt-engine-bar" value="0" max="100" style="width:100%;height:10px"></progress><div id="mlt-engine-summary" class="listing-counter" aria-live="polite">Chưa có lượt chạy</div></div>
+      <div class="listing-toolbar"><button class="primary" id="mlt-batch-start">▶ Bắt đầu với các thẻ đã chọn</button><button class="light listing-relist-button" id="mlt-batch-relist" disabled>↻ Relisting đã chọn (0)</button><button class="danger-ghost" id="mlt-batch-stop" disabled>■ Tạm dừng an toàn</button><button class="light" id="mlt-batch-resume" hidden>↻ Tiếp tục Queue</button><span id="mlt-batch-countdown" class="listing-counter"></span></div>
+      <p class="hint listing-relist-hint">Relisting: đăng thật lại các thẻ chờ xác minh đã chọn, sau khi bạn xác nhận chưa đăng/chưa có Draft. Sản phẩm đã đăng hoặc còn bằng chứng kết quả được bỏ qua.</p>
+    </section>
+    <div class="listing-toolbar"><button id="mlt-export-log" class="light">↓ Export Mercari JSON Log</button><button id="mlt-clear-log" class="light">Clear Mercari Log</button><span id="mlt-log-count">0 events</span></div>
+    <div id="mlt-status" class="substat" aria-live="polite">Sẵn sàng · Chọn thẻ, sửa trực tiếp hoặc bấm chạy tuần tự.</div>
+    <pre id="mlt-last-log" class="listing-log">[Mercari] Chưa có log.</pre>
+  </section>
+  <section data-bre-view="bulk" class="footer-panels"><div class="panel small"><h3>Chẩn đoán nhanh</h3><pre id="log">[Ready] Chưa có sự kiện.</pre></div><div class="panel small"><h3>Quản lý dữ liệu</h3><p>Database nằm trong chính profile Chrome hiện tại, không gửi lên Sheets hoặc máy chủ khác. Nếu xóa dữ liệu extension, database cũng mất.</p><div class="btn-row"><button id="clear-logs" class="light">Xóa log</button><button id="clear-db" class="danger-ghost">Xóa toàn bộ ID</button></div></div></section>
+</main>
+</body></html>

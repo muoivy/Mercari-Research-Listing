@@ -1,0 +1,10 @@
+main > [data-bre-view][hidden]{display:none!important}
+.bre-nav{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap;padding:5px;background:#e8eff6;border:1px solid #d7e3ee;border-radius:12px}
+.bre-nav-button{flex:1 1 0;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:5px;text-align:left;min-width:220px;background:transparent;border-color:transparent;padding:10px 14px;line-height:1.35;font-size:14px;white-space:normal}
+.bre-nav-heading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
+.bre-nav-title{font-weight:650}
+.bre-nav-count{font-size:11px;font-weight:500;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.bre-nav-count[hidden]{display:none!important}
+.bre-nav-description{display:block;font-size:11px;font-weight:500;color:var(--muted);line-height:1.45}
+.bre-nav-button[aria-pressed="true"]{background:#fff;border-color:#b9d1e6;box-shadow:0 1px 3px #18334b0e;color:var(--blue)}
+@media(max-width:800px){.bre-nav-button{flex-basis:100%;min-width:0}}

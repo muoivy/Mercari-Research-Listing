@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mercari Research &amp; Listing</title><link rel="stylesheet" href="popup.css"><script src="popup.js" defer></script><script src="manual-research/popup-capture.js" defer></script></head>
+<body>
+  <div class="brand"><div class="logo">M</div><div><small>eBay · Amazon · Mercari</small><h1>Mercari Research &amp; Listing</h1></div></div>
+  <p>Thu thập sản phẩm Amazon / eBay và quản lý listing trên Mercari.</p>
+  <button id="getProduct" class="capture" disabled>GET PRODUCT</button>
+  <p id="captureStatus" role="status" aria-live="polite">Đang kiểm tra tab hiện tại…</p>
+  <div id="capturePreview" hidden><strong id="capturedTitle"></strong><span id="capturedDetails"></span></div>
+  <div class="manual-counts" aria-label="Sản phẩm đã lưu"><span>Amazon <b id="countAmazon">—</b></span><span>eBay <b id="countEbay">—</b></span><span>Tổng <b id="countTotal">—</b></span></div>
+  <button id="downloadJson" class="secondary" disabled>Download JSON</button>
+  <p class="local-note">JSON chung · Lưu tự động trong extension</p>
+  <hr>
+  <button id="open">Mở Dashboard</button>
+  <p id="status" role="status">Không tự quét khi chưa bấm Start.</p>
+  <small class="foot">v3.4.9 · Multi-Source · Chrome MV3</small>
+</body></html>
