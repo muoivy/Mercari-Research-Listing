@@ -45,8 +45,7 @@
   function mapNeedsSize(id) {return NF.requiredFields(mappings[id]).includes('size');}
   function mapAcceptsSize(mappingId,label) {return Boolean(NF.resolveForMapping(label,mappings[mappingId]));}
   function sizeGroupsForMap(mappingId) {
-    const kind=NF.sizeKind(mappings[mappingId]);
-    return kind==='shoes'?['Shoes']:kind==='tshirt'?['Regular','Tall','Big']:Object.keys(NF.groups);
+    return NF.groupsForMapping(mappings[mappingId]);
   }
   function queueFiltered(){
     const query=String($('mlt-queue-search')?.value||'').trim().toLowerCase();
@@ -54,6 +53,10 @@
     const state=$('mlt-queue-filter-state')?.value||'';
     return queue.filter(a=>(!query||(a.id+' '+(a.title||'')).toLowerCase().includes(query))&&
       (!mapId||a.mappingId===mapId)&&(!state||(state.startsWith('readiness:')?readiness(a).kind===state.slice(10):a.state===state)));
+  }
+  function setSizeGroupChoices(select,groups,placeholder='') {
+    select.replaceChildren();if(placeholder)select.add(new Option(placeholder,''));
+    for(const group of groups)select.add(new Option(NF.groupLabels[group],group));
   }
   function setSizeChoices(select,group,placeholder='Chọn Size') {
     select.replaceChildren();select.add(new Option(placeholder,''));

@@ -75,6 +75,7 @@
         await saveQueue();renderQueueTable();
       });
     });
+    setSizeGroupChoices($('mlt-bulk-size-group'),Object.keys(NF.groups),'Không đổi Size');
     $('mlt-bulk-size-group').addEventListener('change',()=>{
       const group=$('mlt-bulk-size-group').value;const target=$('mlt-bulk-size');
       setSizeChoices(target,group,group?'— Chọn Size —':'Chọn nhóm Size trước');target.disabled=!group;

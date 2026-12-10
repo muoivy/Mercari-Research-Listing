@@ -8,8 +8,13 @@ const root=path.join(__dirname,'..');
 const nfSource=fs.readFileSync(path.join(root,'niche-fields.js'),'utf8');
 const contentSource=fs.readFileSync(path.join(root,'mercari-content.js'),'utf8');
 
-function simulatedMercari({sizeVisible=true,pointerOnly=false, trustedOnly=false}={}){
-  const rows={
+function simulatedMercari({sizeVisible=true,pointerOnly=false, trustedOnly=false, women=false, initialValue="", cdpFailure=false}={}){
+  const rows=women?{
+    "Standard XL (16-18)":"XL (16-18)",
+    "Petite XL (16-18)":"XL (16-18)",
+    "Tall XL (16-18)":"XL (16-18)",
+    "Waist (Inch) 58+ in.":"58+ in."
+  }:{
     'Regular XL (46-48)':'XL (46-48)',
     'Tall XL':'XL',
     'Regular M (38-40)':'M (38-40)',
@@ -19,7 +24,7 @@ function simulatedMercari({sizeVisible=true,pointerOnly=false, trustedOnly=false
   let dropdownOpen=false,chosen=null;
   const events=[];
   const open=()=>{dropdownOpen=true;events.push('open');};
-  const input={value:'',type:'text',id:'itemSizeId',localName:'input',disabled:false,isConnected:true,
+  const input={value:initialValue,type:'text',id:'itemSizeId',localName:'input',disabled:false,isConnected:true,
     getAttribute:k=>k==='data-testid'?'Size':null,
     scrollIntoView:()=>{lastHit=input;},getBoundingClientRect:()=>({left:0,top:0,width:120,height:28}),
     click:()=>{if(!pointerOnly&&!trustedOnly)open();},
@@ -27,8 +32,8 @@ function simulatedMercari({sizeVisible=true,pointerOnly=false, trustedOnly=false
     matches:()=>false};
   const options=Object.entries(rows).map(([label,value])=>{
     const select=()=>{chosen=label;input.value=value;dropdownOpen=false;events.push('selected '+label);};
-    return {localName:'li',id:'itemSizeId-option',disabled:false,isConnected:true,textContent:label,
-      scrollIntoView:()=>{lastHit=options.find(x=>x.textContent===label);},getAttribute:k=>k==='aria-label'?(label==='6.5 (39.5)'?null:label):k==='data-testid'?'Size-option':null,
+    return {localName:'li',id:'itemSizeId-option',disabled:false,isConnected:true,textContent:value,
+      scrollIntoView:()=>{lastHit=options.find(x=>x.getAttribute("aria-label")===label || x.textContent===label);},getAttribute:k=>k==='aria-label'?(label==='6.5 (39.5)'?null:label):k==='data-testid'?'Size-option':null,
       getBoundingClientRect:()=>({left:0,top:0,width:100,height:25}),
       click:()=>{if(!pointerOnly&&!trustedOnly)select();},
       dispatchEvent:e=>{if(pointerOnly&&e.type==='pointerdown')select();}
@@ -48,6 +53,7 @@ function simulatedMercari({sizeVisible=true,pointerOnly=false, trustedOnly=false
     },querySelectorAll(){return [];}
   };
   const chrome={runtime:{lastError:null,sendMessage:async msg=>{
+    if(msg.type==='MLT_SIZE_CDP_PICK'&&cdpFailure)return {ok:false,reason:'OPTION_NOT_UNIQUE'};
     if(msg.type!=='MLT_SIZE_NATIVE_CLICK')return;
     if(msg.kind==='input'){lastHit=input;open();}
     else {const choice=options.find(el=>el.getAttribute('aria-label')===msg.label || el.textContent===msg.label);if(!choice)return {ok:false,error:'Unknown option'};lastHit=choice;chosen=msg.label;input.value=rows[msg.label];dropdownOpen=false;events.push('native selected '+msg.label);}
@@ -118,4 +124,26 @@ test('Shoe actual DOM: CDP opens and DOM-clicks exact 6.5 (39.5)',async()=>{
   assert.match(result,/6.5 \(39.5\)/);
   assert.equal(dom.optionLabel(),'6.5 (39.5)');
   assert.equal(dom.input.value,'6.5 (39.5)');
+});
+
+test('Women Petite XL selects exact group despite Standard and Tall sharing text',async()=>{
+  const d=simulatedMercari({women:true});
+  await d.ctx.__testSize.stepDynamicSize({template:'Tshirt',listingMode:'direct',sizeOptionLabel:'Petite XL (16-18)'});
+  assert.equal(d.optionLabel(),'Petite XL (16-18)');
+  assert.equal(d.input.value,'XL (16-18)');
+});
+test('Men Size on Women dropdown is rejected, never auto-converted',async()=>{
+  const d=simulatedMercari({women:true});
+  await assert.rejects(()=>d.ctx.__testSize.stepDynamicSize({template:'Tshirt',listingMode:'direct',sizeOptionLabel:'Regular XL (46-48)'}),/DIRECT_FORM_REVIEW: SIZE_OPTION_NOT_UNIQUE_OR_MISSING/);
+  assert.equal(d.optionLabel(),null);
+});
+test('Existing matching display text does not certify exact Women group when CDP fails',async()=>{
+  const d=simulatedMercari({women:true,initialValue:'XL (16-18)',cdpFailure:true});
+  await d.ctx.__testSize.stepDynamicSize({template:'Tshirt',sizeOptionLabel:'Tall XL (16-18)'});
+  assert.equal(d.optionLabel(),'Tall XL (16-18)');
+});
+test('Waist value uses exact captured punctuation',async()=>{
+  const d=simulatedMercari({women:true});
+  await d.ctx.__testSize.stepDynamicSize({template:'Tshirt',sizeOptionLabel:'Waist (Inch) 58+ in.'});
+  assert.equal(d.optionLabel(),'Waist (Inch) 58+ in.');
 });

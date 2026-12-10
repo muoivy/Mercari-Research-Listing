@@ -48,8 +48,7 @@
   function mapNeedsSize(id) {return NF.requiredFields(mappings[id]).includes('size');}
   function mapAcceptsSize(mappingId,label) {return Boolean(NF.resolveForMapping(label,mappings[mappingId]));}
   function sizeGroupsForMap(mappingId) {
-    const kind=NF.sizeKind(mappings[mappingId]);
-    return kind==='shoes'?['Shoes']:kind==='tshirt'?['Regular','Tall','Big']:Object.keys(NF.groups);
+    return NF.groupsForMapping(mappings[mappingId]);
   }
   function queueFiltered(){
     const query=String($('mlt-queue-search')?.value||'').trim().toLowerCase();
@@ -57,6 +56,10 @@
     const state=$('mlt-queue-filter-state')?.value||'';
     return queue.filter(a=>(!query||(a.id+' '+(a.title||'')).toLowerCase().includes(query))&&
       (!mapId||a.mappingId===mapId)&&(!state||(state.startsWith('readiness:')?readiness(a).kind===state.slice(10):a.state===state)));
+  }
+  function setSizeGroupChoices(select,groups,placeholder='') {
+    select.replaceChildren();if(placeholder)select.add(new Option(placeholder,''));
+    for(const group of groups)select.add(new Option(NF.groupLabels[group],group));
   }
   function setSizeChoices(select,group,placeholder='Chọn Size') {
     select.replaceChildren();select.add(new Option(placeholder,''));
@@ -552,7 +555,7 @@
       sizes.hidden=!mapNeedsSize(a.mappingId);
       const groupSel=document.createElement('select');groupSel.dataset.queueField='sizeGroup';groupSel.dataset.itemId=a.id;groupSel.disabled=busy||batchRunning;
       const groups=sizeGroupsForMap(a.mappingId);
-      for(const key of groups)groupSel.add(new Option(key,key));
+      setSizeGroupChoices(groupSel,groups);
       const known=NF.resolveForMapping(a.sizeOptionLabel,mappings[a.mappingId]);
       groupSel.value=known?.group||groups[0];
       const sizeSel=document.createElement('select');sizeSel.dataset.queueField='sizeOptionLabel';sizeSel.dataset.itemId=a.id;sizeSel.disabled=busy||batchRunning;
@@ -656,7 +659,7 @@
     updateClearQueueControls();
     document.dispatchEvent(new Event('mrl:listing-ready'));
   }
-  const runtimeVersion='3.4.9';
+  const runtimeVersion='3.4.10';
   async function getTab(forDraft=false,{fresh=false}={}) {
     const owner=(await chrome.storage.local.get(ENGINE_KEY))[ENGINE_KEY];
     const owned=owner?.tabId;
@@ -894,7 +897,7 @@
     if(priceMode && !Number.isFinite(amount))throw new BulkEditValidationError('Giá nhập không hợp lệ.');
     if($('mlt-bulk-price-mode').value && !enteredPrice && !mappingId&&!photoMode&&!prefix&&!suffix&&!titleRules.count)throw new BulkEditValidationError('Hãy nhập số tiền/%, hoặc bỏ chọn kiểu giá.');
     if(!mappingId&&!photoMode&&!priceMode&&!prefix&&!suffix&&!titleRules.count&&!sizeOptionLabel)throw new BulkEditValidationError('Chưa nhập hoặc chọn nội dung cần chỉnh sửa.');
-    if(sizeGroup&&!sizeOptionLabel)throw new BulkEditValidationError('Chọn Size cụ thể sau khi chọn nhóm (Regular / Tall / Big / Shoes).');
+    if(sizeGroup&&!sizeOptionLabel)throw new BulkEditValidationError('Chọn Size cụ thể sau khi chọn nhóm Men / Women / Shoes.');
     if(sizeOptionLabel && NF.resolve(sizeOptionLabel)?.group!==sizeGroup)throw new BulkEditValidationError('Nhóm Size và Size không khớp.');
     const changed=targets.map(a=>{
       const b={...a};
@@ -1027,7 +1030,7 @@
     try {await chrome.runtime.sendMessage({type:'MLT_FLUSH'});}catch(_){}
     const data=await chrome.storage.local.get(LOG_KEY);
     const events=data[LOG_KEY]||[];
-    const report={format:'EBAY_MERCARI_QUEUE_DIAGNOSTICS_V317',version:'3.4.9',exportedAt:new Date().toISOString(),
+    const report={format:'EBAY_MERCARI_QUEUE_DIAGNOSTICS_V317',version:'3.4.10',exportedAt:new Date().toISOString(),
       notes:['One click on explicitly labelled Publish LIVE runs selected items; no extra confirmation dialogs; no retries after uncertain results.','No cookies, tokens or raw description/photo data.','ZIP guard reloads at most once and only if form is pristine.','DOM photo success alone does not prove server persistence.'],
       queueSummary:{count:queue.length,states:queue.reduce((x,a)=>(x[a.state]=(x[a.state]||0)+1,x),{}),items:queue.map(x=>({itemId:x.id,mappingId:x.mappingId,sizeOptionLabel:x.sizeOptionLabel||null,photoMode:x.photoMode,state:x.state,price:Number(x.price)||null,titleLength:x.title?.length||0,lastResultUrl:x.lastResultUrl||null,lastError:x.lastError||null}))},
       batchState:(await chrome.storage.local.get(BATCH_KEY))[BATCH_KEY]||null,
@@ -1274,6 +1277,7 @@
         await saveQueue();renderQueueTable();
       });
     });
+    setSizeGroupChoices($('mlt-bulk-size-group'),Object.keys(NF.groups),'Không đổi Size');
     $('mlt-bulk-size-group').addEventListener('change',()=>{
       const group=$('mlt-bulk-size-group').value;const target=$('mlt-bulk-size');
       setSizeChoices(target,group,group?'— Chọn Size —':'Chọn nhóm Size trước');target.disabled=!group;

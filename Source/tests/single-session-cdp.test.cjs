@@ -6,9 +6,9 @@ const root=path.join(__dirname,'..');
 const src=fs.readFileSync(path.join(root,'mercari-native-input.js'),'utf8');
 const nf=fs.readFileSync(path.join(root,'niche-fields.js'),'utf8');
 const url='https://www.mercari.com/sell/';
-function mock({shoes=true,failAttach=false}={}) {
-  const label=shoes?'6.5 (39.5)':'Regular XL (46-48)';
-  const value=shoes?'6.5 (39.5)':'XL (46-48)';
+function mock({shoes=true,failAttach=false,women=false}={}) {
+  const label=shoes?'6.5 (39.5)':women?'Petite XL (16-18)':'Regular XL (46-48)';
+  const value=shoes?'6.5 (39.5)':women?'XL (16-18)':'XL (46-48)';
   let opened=false,current='',attached=false,listener;
   const logs=[];
   const field={value:'',scrollIntoView(){},getBoundingClientRect:()=>({left:400,top:300,width:120,height:30}),contains(){return false;}};
@@ -34,7 +34,7 @@ function mock({shoes=true,failAttach=false}={}) {
   worker.globalThis=worker;
   vm.runInContext(nf,worker);
   vm.runInContext(src,worker);
-  async function run(l=label,v=value,g=shoes?'Shoes':'Regular'){
+  async function run(l=label,v=value,g=shoes?'Shoes':women?'WomenPetite':'Regular'){
     return await new Promise((resolve,reject)=>{
       const timer=setTimeout(()=>reject(Error('no worker response')),3500);
       const active=listener({type:'MLT_SIZE_CDP_PICK',label:l,expected:v,group:g},
@@ -73,4 +73,18 @@ test('Debugger conflict reports error without selecting or attaching',async()=>{
   assert.equal(r.ok,false);assert.match(r.error,/debugger connected/);
   assert.equal(b.state().current,'');
   assert.equal(b.state().attached,false);
+});
+
+test('One-session CDP selects the exact Women Petite label and group',async()=>{
+  const b=mock({shoes:false,women:true});
+  const r=await b.run();
+  assert.equal(r.ok,true,JSON.stringify(r));
+  assert.equal(b.state().current,'XL (16-18)');
+  assert.equal(b.state().attached,false);
+});
+test('Women label cannot be submitted under a different group with identical size text',async()=>{
+  const b=mock({shoes:false,women:true});
+  const r=await b.run('Petite XL (16-18)','XL (16-18)','WomenStandard');
+  assert.equal(r.ok,false);assert.match(r.error,/verified allowlist/);
+  assert.equal(b.logs.length,0);
 });

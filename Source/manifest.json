@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Mercari Research & Listing",
   "short_name": "Mercari R&L",
-  "version": "3.4.9",
+  "version": "3.4.10",
   "description": "Independent eBay/Amazon research, Mercari shop research and listing workspace.",
   "permissions": [
     "alarms",

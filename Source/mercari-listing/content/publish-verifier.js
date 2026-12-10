@@ -52,7 +52,7 @@
     for(const key of new Set([...NF.requiredFields(config),...(sizeRequired?['size']:[])])) {
       if(key==='size') {
         const wanted=NF.resolveForMapping(config.sizeOptionLabel,config);
-        if(!wanted||!lastVerifiedSize||lastVerifiedSize.label!==wanted.label||snap.sizeValue!==wanted.value)
+        if(!sizeVerified(wanted)||snap.sizeValue!==wanted.value)
           issues.push('Size unverified: '+String(config.sizeOptionLabel||'missing'));
       } else issues.push('Unverified niche field: '+key);
     }

@@ -557,5 +557,5 @@ function createManualReader(version) {
   return Object.freeze({capture,captureForPopup,pageIdentity,version});
 }
 
-globalThis.ERFB_MANUAL_READER=createManualReader("3.4.9");
+globalThis.ERFB_MANUAL_READER=createManualReader("3.4.10");
 })();

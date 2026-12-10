@@ -20,7 +20,7 @@
     if(priceMode && !Number.isFinite(amount))throw new BulkEditValidationError('Giá nhập không hợp lệ.');
     if($('mlt-bulk-price-mode').value && !enteredPrice && !mappingId&&!photoMode&&!prefix&&!suffix&&!titleRules.count)throw new BulkEditValidationError('Hãy nhập số tiền/%, hoặc bỏ chọn kiểu giá.');
     if(!mappingId&&!photoMode&&!priceMode&&!prefix&&!suffix&&!titleRules.count&&!sizeOptionLabel)throw new BulkEditValidationError('Chưa nhập hoặc chọn nội dung cần chỉnh sửa.');
-    if(sizeGroup&&!sizeOptionLabel)throw new BulkEditValidationError('Chọn Size cụ thể sau khi chọn nhóm (Regular / Tall / Big / Shoes).');
+    if(sizeGroup&&!sizeOptionLabel)throw new BulkEditValidationError('Chọn Size cụ thể sau khi chọn nhóm Men / Women / Shoes.');
     if(sizeOptionLabel && NF.resolve(sizeOptionLabel)?.group!==sizeGroup)throw new BulkEditValidationError('Nhóm Size và Size không khớp.');
     const changed=targets.map(a=>{
       const b={...a};

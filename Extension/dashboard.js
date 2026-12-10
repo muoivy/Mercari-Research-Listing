@@ -3,7 +3,7 @@
   'use strict';
   const DB=globalThis.ERFB_DB;
   const LOCATION=globalThis.ERFB_BULK_LOCATION;
-  const VERSION='3.4.9';
+  const VERSION='3.4.10';
   const GALLERY=globalThis.ERFB_GALLERY;
   const TTL=10*60*1000;
   const DAY=86400000;

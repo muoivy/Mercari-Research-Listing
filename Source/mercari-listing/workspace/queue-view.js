@@ -62,7 +62,7 @@
       sizes.hidden=!mapNeedsSize(a.mappingId);
       const groupSel=document.createElement('select');groupSel.dataset.queueField='sizeGroup';groupSel.dataset.itemId=a.id;groupSel.disabled=busy||batchRunning;
       const groups=sizeGroupsForMap(a.mappingId);
-      for(const key of groups)groupSel.add(new Option(key,key));
+      setSizeGroupChoices(groupSel,groups);
       const known=NF.resolveForMapping(a.sizeOptionLabel,mappings[a.mappingId]);
       groupSel.value=known?.group||groups[0];
       const sizeSel=document.createElement('select');sizeSel.dataset.queueField='sizeOptionLabel';sizeSel.dataset.itemId=a.id;sizeSel.disabled=busy||batchRunning;

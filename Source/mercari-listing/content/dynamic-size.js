@@ -19,15 +19,29 @@
     await delay(150);
   }
 
+  const sizeCategory=()=>safeText(q(testid('SellCategoryFieldButton')),500);
+  function sizeVerified(wanted) {
+    const input=q('#sellSizeId input[data-testid="Size"]');
+    return Boolean(wanted&&lastVerifiedSize?.label===wanted.label&&lastVerifiedSize.group===wanted.group&&
+      lastVerifiedSize.category===sizeCategory()&&input?.value===wanted.value&&
+      !q('#sellSizeId ul[role="listbox"][data-testid="itemSizeId"]'));
+  }
+  function sizeSelectionError(c,wanted,rows,code) {
+    const available=rows.map(el=>tidy(el.getAttribute('aria-label')||el.textContent,100));
+    const message=code+': '+wanted.label+' · Category: '+(sizeCategory()||'chưa xác định')+
+      ' · '+available.length+' lựa chọn. Kiểm tra đúng hệ Size trên card và Category thực tế; không tự quy đổi Size.';
+    return new Error((c.listingMode==='direct'?'DIRECT_FORM_REVIEW: ':'')+message);
+  }
   async function stepDynamicSize(c) {
     const declared=NF.requiredFields(c).includes('size');
     const getInput=()=>q('#sellSizeId input[data-testid="Size"]')||q(NF.sizeInputSelector);
     const rendered=Boolean(getInput()&&visible(getInput()));
     emit('NICHE_SIZE_DISCOVERY',{declared,rendered,template:c.template||null,
       requested:c.sizeOptionLabel||null,currentValue:getInput()?.value||null});
+    lastVerifiedSize=null;
     if(!declared&&!rendered)return 'Size not present on this category.';
     const wanted=NF.resolveForMapping(c.sizeOptionLabel,c);
-    if(!wanted)throw new Error('SIZE_MAPPING_MISSING: choose exact verified T-Shirt or Shoes Size in the Queue.');
+    if(!wanted)throw new Error('SIZE_MAPPING_MISSING: choose exact verified Men / Women / Shoes Size in the Queue.');
     const input=await waitFor(()=>{const el=getInput();return el&&visible(el)?el:null;},
       'Mercari required Size input',15000);
     if(!q('#sellSizeId'))throw new Error('Mercari Size wrapper #sellSizeId missing.');
@@ -37,9 +51,10 @@
       // Shirts have exact aria-label. Shoe options have no aria-label.
       return wanted.group==='Shoes'
         ? !el.getAttribute('aria-label') && tidy(el.textContent,100)===wanted.value
-        : tidy(el.getAttribute('aria-label'),100)===wanted.label;
+        : tidy(el.getAttribute('aria-label'),100)===wanted.label && tidy(el.textContent,100)===wanted.value;
     });
-    const committed=()=>getInput()?.value?.trim()===wanted.value && !listbox();
+    const initialCategory=sizeCategory();
+    const committed=()=>getInput()?.value?.trim()===wanted.value && !listbox() && sizeCategory()===initialCategory;
 
     // Primary path uses the complete CDP-open + DOM-pick sequence in ONE
     // debugger session, exactly as the user's standalone Mimic test passed.
@@ -61,18 +76,14 @@
         await delay(400);
         if(committed()) {
           lastVerifiedSize={label:wanted.label,value:wanted.value,group:wanted.group,
-            at:now(),source:'single-CDP-session-DOM-option-React-verified'};
+            at:now(),category:initialCategory,source:'single-CDP-session-DOM-option-React-verified'};
           emit('NICHE_SIZE_VERIFIED',{...lastVerifiedSize,closed:true},'SUCCESS');
           return 'Size confirmed: '+wanted.label;
         }
       }
-      // Fallback supports other Chromium builds when the one-session API fails.
-      if(committed()) {
-        lastVerifiedSize={label:wanted.label,value:wanted.value,group:wanted.group,
-          at:now(),source:'CDP-pick-React-recovered'};
-        emit('NICHE_SIZE_VERIFIED',{...lastVerifiedSize,closed:true},'SUCCESS');
-        return 'Size confirmed: '+wanted.label;
-      }
+      // An identical input value alone is not proof of a successful selection.
+      // Women's Standard/Petite/Maternity/Tall can share the same visible value.
+      // Always obtain a verified exact option click if the CDP attempt failed.
     }
 
     async function openDropdown(reason) {
@@ -98,7 +109,7 @@
     emit('NICHE_SIZE_OPTIONS',{count:rows.length,kind:wanted.group==='Shoes'?'shoes':'tshirt',
       available:rows.map(el=>tidy(el.getAttribute('aria-label')||el.textContent,70)),
       target:wanted.label,matches:found.length});
-    if(found.length!==1)throw new Error('SIZE_OPTION_NOT_UNIQUE_OR_MISSING: '+wanted.label);
+    if(found.length!==1)throw sizeSelectionError(c,wanted,rows,'SIZE_OPTION_NOT_UNIQUE_OR_MISSING');
 
     // The browser test succeeded by DOM-clicking the LI after CDP opened list.
     found[0].click();
@@ -109,14 +120,14 @@
       emit('NICHE_SIZE_OPTION_CDP_RETRY',{label:wanted.label,error:String(e.message)},'WARN');
       const rerows=await openDropdown('Retry Size selection');
       const match=exactMatches(rerows);
-      if(match.length!==1)throw new Error('SIZE_RETRY_OPTION_NOT_FOUND: '+wanted.label);
+      if(match.length!==1)throw sizeSelectionError(c,wanted,rerows,'SIZE_RETRY_OPTION_NOT_FOUND');
       await nativeFormClick(match[0],'option',wanted.label);
       await waitFor(committed,'React Size commit after CDP option click',5000);
     }
     await delay(450);
     if(!committed())throw new Error('SIZE_REACT_RESET: '+wanted.label);
     lastVerifiedSize={label:wanted.label,value:wanted.value,group:wanted.group,at:now(),
-      source:'CDP-open-DOM-option-React-verified'};
+      category:initialCategory,source:'CDP-open-DOM-option-React-verified'};
     emit('NICHE_SIZE_VERIFIED',{...lastVerifiedSize,closed:true},'SUCCESS');
     return 'Size confirmed: '+wanted.label;
   }
@@ -127,14 +138,13 @@
     if(!required&&!input)return 'Size not required';
     const wanted=NF.resolveForMapping(c.sizeOptionLabel,c);
     if(!wanted)throw new Error('SIZE_RECHECK_MAPPING_MISSING');
-    if(lastVerifiedSize?.label===wanted.label && input?.value===wanted.value &&
-       !q('#sellSizeId [role="listbox"]')){
+    if(sizeVerified(wanted)){
       emit('SIZE_RECHECK_PASS',{label:wanted.label},'SUCCESS');
       return 'Size preserved after Shipping and Price';
     }
     emit('SIZE_RESET_DETECTED',{expected:wanted.value,actual:input?.value||null},'WARN');
     await stepDynamicSize(c); // One controlled attempt; no infinite recursion.
-    if(q('#sellSizeId input[data-testid="Size"]')?.value!==wanted.value)
+    if(!sizeVerified(wanted))
       throw new Error('SIZE_RECHECK_FAILED');
     return 'Size safely restored after other form fields';
   }

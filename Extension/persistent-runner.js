@@ -66,11 +66,11 @@
       return chrome.tabs.sendMessage(tabId,data);
     }
   }
-  const CONTENT_VERSION='3.4.9';
+  const CONTENT_VERSION='3.4.10';
   async function verifySizeRuntime(tabId,zip) {
     const r=await send(tabId,{type:'MLT_RUNTIME_VERSION'});
     if(r?.version!==CONTENT_VERSION||!Array.isArray(r.fields)||!r.fields.includes('size'))
-      throw new Error('Mercari tab uses older Size handler. Cannot continue until a fresh form loads v3.4.9.');
+      throw new Error('Mercari tab uses older Size handler. Cannot continue until a fresh form loads v3.4.10.');
   }
   async function stage(s,phase,fields={}){s.phase=phase;Object.assign(s,fields);await persist(s);}
   async function checkAbort(s){
